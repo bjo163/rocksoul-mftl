@@ -1,5 +1,6 @@
 import React from "react";
 import type { Observatory } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 import { ObservatoryBars } from "../common/ObservatoryBars";
 
 export interface ResearchPipelineProps {
@@ -8,19 +9,20 @@ export interface ResearchPipelineProps {
 }
 
 export function ResearchPipeline({ obs, pipeline }: ResearchPipelineProps) {
+  const { t } = useLocale();
   const stages = [
-    ["PENCARIAN", "7 jalur pemetaan"],
-    ["PENELAAHAN", "peringkat & dedup"],
-    ["KURASI", "telaah otomatis"],
-    ["KANDIDAT", "kelengkapan sumber"],
-    ["KANONIKAL", "verifikasi validasi"],
+    [t("pipelineSearch"), t("pipelineSearchDetail")],
+    [t("pipelineReview"), t("pipelineReviewDetail")],
+    [t("pipelineCuration"), t("pipelineCurationDetail")],
+    [t("pipelineCandidate"), t("pipelineCandidateDetail")],
+    [t("pipelineCanonical"), t("pipelineCanonicalDetail")],
   ];
 
   return (
     <section className="obs-card obs-span-2">
       <div className="obs-title">
-        <p className="mw-eyebrow">P0 / ALUR PENELITIAN BERTAHAP</p>
-        <h3>Dari Penemuan Awal Menuju Verifikasi Kanonikal</h3>
+        <p className="mw-eyebrow">{t("benchmarkPipelineEyebrow")}</p>
+        <h3>{t("researchFromDiscovery")}</h3>
       </div>
       <div className="pipeline-flow">
         {stages.map(([a, b], i) => (
@@ -34,7 +36,7 @@ export function ResearchPipeline({ obs, pipeline }: ResearchPipelineProps) {
         ))}
       </div>
       <div className="pipeline-bottom">
-        <ObservatoryBars title="STATUS KANDIDAT" data={pipeline} />
+        <ObservatoryBars title={t("researchQueue")} data={pipeline} />
         <div className="queue-list">
           {obs.research_queue.slice(0, 8).map((q) => (
             <div key={q.id}>

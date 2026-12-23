@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .vite/
+var/admin/
 .env
 .env.*
 !.env.example

@@ -1,6 +1,8 @@
 import React from "react";
-import { Badge } from "@rocksoul/ui";
+import { StatusBadge } from "@rocksoul/ui";
+import { Button } from "@rocksoul/ui/components/ui/button";
 import type { CorpusRecord } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 
 export interface ArchiveExplorerProps {
   records: CorpusRecord[];
@@ -30,32 +32,25 @@ export function ArchiveExplorer({
   candidateCount,
   entityCount,
 }: ArchiveExplorerProps) {
+  const { t } = useLocale();
   return (
     <section className="archive-explorer section" id="explorer">
       <div className="archive-heading">
         <div>
-          <p className="mw-eyebrow">TELUSURI / KORPUS KISAH & NARASI KANONIKAL</p>
-          <h2>
-            BUKA
-            <br />
-            <span>ARSIP RISET.</span>
-          </h2>
+          <p className="mw-eyebrow">{t("archiveEyebrow")}</p>
+          <h2>{t("archiveTitle")}</h2>
         </div>
         <div className="archive-heading-copy">
-          <p>
-            Telusuri rekaman kisah kanonikal dan telaah klaim, sumber primer, silsilah rujukan, transmisi narasi,
-            serta perspektif pembanding secara berimbang.
-          </p>
-          <span>
-            {canonicalCount} rekaman kanonikal · {candidateCount} kandidat telaah aktif · {entityCount} entitas
-          </span>
+          <p>{t("archiveDescription")}</p>
+          <span>{canonicalCount} {t("canonical")} · {candidateCount} {t("activeCandidates")} · {entityCount} {t("entities")}</span>
         </div>
       </div>
 
       <div className="record-list dossier-list">
         {records.map((record) => (
-          <button
-            className={`record-row ${selectedId === record.id ? "is-selected" : ""}`}
+          <Button
+            variant="ghost"
+            className={`record-row h-auto whitespace-normal text-left normal-case tracking-normal ${selectedId === record.id ? "is-selected" : ""}`}
             key={record.id}
             type="button"
             onClick={() => onSelectRecord(record.id)}
@@ -67,11 +62,11 @@ export function ArchiveExplorer({
                 {record.family} / {record.record_type}
               </small>
             </span>
-            <span>{record.region ?? "GLOBAL / TIDAK TERIKAT WILAYAH"}</span>
-            <Badge variant={confidenceVariant(record.confidence)}>{pct(record.confidence)}</Badge>
-          </button>
+            <span>{record.region ?? t("globalRegion")}</span>
+            <StatusBadge variant={confidenceVariant(record.confidence)}>{pct(record.confidence)}</StatusBadge>
+          </Button>
         ))}
-        {!records.length ? <div className="empty-state">Tidak ada rekaman yang sesuai dengan pencarian ini.</div> : null}
+        {!records.length ? <div className="empty-state">{t("searchNoResults")}</div> : null}
       </div>
     </section>
   );

@@ -15,7 +15,7 @@
     "typescript": "^7.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@rocksoul/ui": "github:bjo163/rocksoul-ui#99649beb4784ed43393f58d482186e9e4ef2a0a7"
+    "@rocksoul/ui": "github:bjo163/rocksoul-ui#b2c6827140e9e694616974df1ad426e8bc151b9a"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

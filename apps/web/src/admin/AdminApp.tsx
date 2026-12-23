@@ -1,0 +1,393 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Button } from "@rocksoul/ui/components/ui/button";
+import { Input } from "@rocksoul/ui/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@rocksoul/ui/components/ui/native-select";
+import { Textarea } from "@rocksoul/ui/components/ui/textarea";
+import "./admin.css";
+import { adminApi, AdminApiError, type AdminAuditEvent, type AdminDraft, type AdminObject, type AdminSession } from "./client";
+import { ADMIN_TRANSLATIONS } from "./i18n";
+import { LanguageSwitcher, useLocale } from "../i18n/locale";
+
+type SelectedItem = { type: "object"; value: AdminObject } | { type: "draft"; value: AdminDraft } | null;
+const KINDS = ["records", "candidates", "objects", "entities", "claims", "sources", "evidence", "drift", "benchmarks"];
+
+function objectLabel(payload: Record<string, unknown>, fallback: string) {
+  const label = payload.title ?? payload.name ?? payload.canonical_name;
+  return typeof label === "string" && label.trim() ? label : fallback;
+}
+
+function translatedKind(kind: string, text: Record<keyof typeof ADMIN_TRANSLATIONS.id, string>) {
+  const key = `kind${kind[0]?.toUpperCase() ?? ""}${kind.slice(1)}` as keyof typeof ADMIN_TRANSLATIONS.id;
+  return typeof text[key] === "string" ? text[key] : kind;
+}
+
+function translatedStatus(status: string, text: Record<keyof typeof ADMIN_TRANSLATIONS.id, string>) {
+  const key = `status${status === "in_review" ? "InReview" : status[0]?.toUpperCase() + status.slice(1)}` as keyof typeof ADMIN_TRANSLATIONS.id;
+  return typeof text[key] === "string" ? text[key] : status;
+}
+
+function translatedOperation(operation: string, text: Record<keyof typeof ADMIN_TRANSLATIONS.id, string>) {
+  const key = `operation${operation[0]?.toUpperCase() ?? ""}${operation.slice(1)}` as keyof typeof ADMIN_TRANSLATIONS.id;
+  return typeof text[key] === "string" ? text[key] : operation;
+}
+
+function translatedError(error: unknown, text: Record<keyof typeof ADMIN_TRANSLATIONS.id, string>) {
+  if (!(error instanceof AdminApiError)) return error instanceof Error ? error.message : text.connectionError;
+  if (error.status === 401 || error.status === 403) return text.requestDenied;
+  if (error.code === "base_hash_mismatch" || error.code === "export_conflict") return text.staleBaseline;
+  if (error.code === "schema_validation_failed" || error.code === "object_id_mismatch") return text.invalidPayload;
+  if (error.code === "version_conflict") return text.versionConflict;
+  return error.message;
+}
+
+function downloadJson(value: unknown, filename: string) {
+  const blob = new Blob([JSON.stringify(value, null, 2) + "\n"], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export function AdminApp() {
+  const { locale } = useLocale();
+  const text = ADMIN_TRANSLATIONS[locale];
+  const [session, setSession] = useState<AdminSession | null>(null);
+  const [objects, setObjects] = useState<AdminObject[]>([]);
+  const [drafts, setDrafts] = useState<AdminDraft[]>([]);
+  const [audit, setAudit] = useState<AdminAuditEvent[]>([]);
+  const [selected, setSelected] = useState<SelectedItem>(null);
+  const [tab, setTab] = useState<"objects" | "drafts" | "audit">("objects");
+  const [kind, setKind] = useState("");
+  const [search, setSearch] = useState("");
+  const [operation, setOperation] = useState<"create" | "update" | "archive">("update");
+  const [editing, setEditing] = useState(false);
+  const [objectId, setObjectId] = useState("");
+  const [payloadText, setPayloadText] = useState("");
+  const [reviewNote, setReviewNote] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [identity, canonical, draftRows, auditRows] = await Promise.all([
+        adminApi.session(),
+        adminApi.objects({ kind: kind || undefined, search: search || undefined }),
+        adminApi.drafts(),
+        adminApi.audit(),
+      ]);
+      setSession(identity);
+      setObjects(canonical);
+      setDrafts(draftRows);
+      setAudit(auditRows);
+      setSelected((current) => {
+        if (!current) return null;
+        if (current.type === "draft") {
+          const latest = draftRows.find((draft) => draft.id === current.value.id);
+          return latest ? { type: "draft", value: latest } : null;
+        }
+        const latest = canonical.find((item) => item.kind === current.value.kind && item.objectId === current.value.objectId);
+        return latest ? { type: "object", value: latest } : null;
+      });
+    } catch (caught) {
+      const apiError = caught instanceof AdminApiError ? caught : null;
+      setError(apiError?.status === 401 || apiError?.status === 403 ? text.accessDeniedHint : text.connectionError);
+      setSession(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [kind, search, text.accessDeniedHint, text.connectionError]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const selectedDraft = selected?.type === "draft" ? selected.value : null;
+  const isReviewer = Boolean(session?.roles.some((role) => role === "reviewer" || role === "admin"));
+  const activeCount = useMemo(() => drafts.filter((draft) => !["cancelled", "exported"].includes(draft.status)).length, [drafts]);
+
+  const beginNewDraft = () => {
+    setSelected(null);
+    setTab("objects");
+    setEditing(true);
+    setOperation("create");
+    setObjectId("");
+    setKind(kind || "records");
+    setPayloadText("{}\n");
+    setNotice("");
+    setError("");
+  };
+
+  const beginObjectDraft = (item: AdminObject, nextOperation: "update" | "archive") => {
+    setSelected({ type: "object", value: item });
+    setEditing(true);
+    setOperation(nextOperation);
+    setKind(item.kind);
+    setObjectId(item.objectId);
+    setPayloadText(JSON.stringify(item.payload, null, 2));
+    setNotice("");
+    setError("");
+  };
+
+  const selectObject = (item: AdminObject) => {
+    setSelected({ type: "object", value: item });
+    setEditing(false);
+    setKind(item.kind);
+    setObjectId(item.objectId);
+    setPayloadText(JSON.stringify(item.payload, null, 2));
+    setNotice("");
+  };
+
+  const selectDraft = (draft: AdminDraft) => {
+    setSelected({ type: "draft", value: draft });
+    setEditing(draft.status === "draft" || draft.status === "rejected");
+    setOperation(draft.operation);
+    setKind(draft.kind);
+    setObjectId(draft.objectId);
+    setPayloadText(JSON.stringify(draft.payload, null, 2));
+    setNotice("");
+  };
+
+  const saveDraft = async () => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = JSON.parse(payloadText) as Record<string, unknown>;
+      if (selectedDraft) {
+        const saved = await adminApi.updateDraft(selectedDraft.id, selectedDraft.version, payload);
+        setSelected({ type: "draft", value: saved });
+        setNotice(text.draftSaved);
+      } else {
+        const baseHash = selected?.type === "object" ? selected.value.sha256 : null;
+        const saved = await adminApi.createDraft({ kind, objectId: objectId.trim(), operation, baseHash, payload });
+        setSelected({ type: "draft", value: saved });
+        setTab("drafts");
+        setNotice(text.draftSaved);
+      }
+      setEditing(false);
+      await refresh();
+    } catch (caught) {
+      if (caught instanceof SyntaxError) setError(text.malformedJson);
+      else setError(translatedError(caught, text));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitForReview = async () => {
+    if (!selectedDraft) return;
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await adminApi.submitDraft(selectedDraft.id);
+      setSelected({ type: "draft", value: updated });
+      setNotice(text.submitted);
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : text.connectionError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const review = async (decision: "approved" | "rejected") => {
+    if (!selectedDraft) return;
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await adminApi.reviewDraft(selectedDraft.id, decision, reviewNote);
+      setSelected({ type: "draft", value: updated });
+      setReviewNote("");
+      setNotice(text.reviewed);
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : text.connectionError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelDraft = async () => {
+    if (!selectedDraft) return;
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await adminApi.cancelDraft(selectedDraft.id);
+      setSelected({ type: "draft", value: updated });
+      setEditing(false);
+      setNotice(text.cancelledDraft);
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : text.connectionError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportApproved = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const bundle = await adminApi.exportApproved();
+      if (!bundle.files.length && !bundle.archiveProposals.length) {
+        setNotice(text.exportEmpty);
+      } else {
+        downloadJson(bundle, text.exportFile);
+        setNotice(text.exportReady);
+      }
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : text.connectionError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className="admin-shell">
+      <header className="admin-header">
+        <div>
+          <p className="admin-eyebrow">MFTL / STORY OPERATIONS</p>
+          <h1>{text.appName}</h1>
+          <p className="admin-subtitle">{text.subtitle}</p>
+        </div>
+        <div className="admin-header-actions">
+          <LanguageSwitcher />
+          <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => void refresh()} disabled={busy || loading}>{text.refresh}</Button>
+          {session ? <div className="admin-identity"><strong>{session.email}</strong><small>{text.role}: {session.roles.join(", ")}</small></div> : null}
+        </div>
+      </header>
+
+      {loading ? <div className="admin-notice" role="status">{text.loading}</div> : null}
+      {!loading && error && !session ? (
+        <section className="admin-access-panel" role="alert">
+          <h2>{text.accessDenied}</h2>
+          <p>{error}</p>
+        </section>
+      ) : null}
+
+      {session ? (
+        <>
+          <div className="admin-stats" aria-label={text.columns}>
+            <div><strong>{objects.length}</strong><span>{text.snapshots}</span></div>
+            <div><strong>{activeCount}</strong><span>{text.drafts}</span></div>
+            <div><strong>{audit.length}</strong><span>{text.audit}</span></div>
+          </div>
+          <div className="admin-toolbar">
+            <div className="admin-tabs" role="tablist" aria-label={text.columns}>
+              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "objects"} onClick={() => setTab("objects")}>{text.snapshots}</Button>
+              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "drafts"} onClick={() => setTab("drafts")}>{text.drafts}</Button>
+              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>{text.audit}</Button>
+            </div>
+            <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => void exportApproved()} disabled={busy || !isReviewer}>{text.export}</Button>
+          </div>
+
+          <div className="admin-workbench">
+            <section className="admin-list-panel" aria-label={text.columns}>
+              {tab !== "audit" ? (
+                <div className="admin-filters">
+                  <label>
+                    <span>{text.kind}</span>
+                    <NativeSelect value={kind} onChange={(event) => setKind(event.target.value)}>
+                      <NativeSelectOption value="">{text.allTypes}</NativeSelectOption>
+                      {KINDS.map((item) => <NativeSelectOption key={item} value={item}>{translatedKind(item, text)}</NativeSelectOption>)}
+                    </NativeSelect>
+                  </label>
+                  <label>
+                    <span>{text.search}</span>
+                    <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={text.search} />
+                  </label>
+                  <Button type="button" variant="default" size="sm" className="admin-button primary" onClick={beginNewDraft}>{text.create}</Button>
+                </div>
+              ) : null}
+              {tab === "objects" ? (
+                <div className="admin-list" role="list">
+                  {objects.map((item) => (
+                    <Button type="button" variant="ghost" role="listitem" className={`admin-row h-auto whitespace-normal text-left normal-case tracking-normal ${selected?.type === "object" && selected.value.objectId === item.objectId && selected.value.kind === item.kind ? "selected" : ""}`} key={`${item.kind}:${item.objectId}`} onClick={() => selectObject(item)}>
+                      <span className="admin-row-kind">{translatedKind(item.kind, text)}</span>
+                      <strong>{objectLabel(item.payload, item.objectId)}</strong>
+                      <small>{item.objectId} · {item.sourcePath}</small>
+                    </Button>
+                  ))}
+                  {!objects.length ? <p className="admin-empty">{text.empty}</p> : null}
+                </div>
+              ) : null}
+              {tab === "drafts" ? (
+                <div className="admin-list" role="list">
+                  {drafts.map((draft) => (
+                    <Button type="button" variant="ghost" role="listitem" className={`admin-row h-auto whitespace-normal text-left normal-case tracking-normal ${selectedDraft?.id === draft.id ? "selected" : ""}`} key={draft.id} onClick={() => selectDraft(draft)}>
+                      <span className={`admin-status status-${draft.status}`}>{translatedStatus(draft.status, text)}</span>
+                      <strong>{objectLabel(draft.payload, draft.objectId)}</strong>
+                      <small>{translatedOperation(draft.operation, text)} · {translatedKind(draft.kind, text)} · v{draft.version} · {draft.updatedBy}</small>
+                    </Button>
+                  ))}
+                  {!drafts.length ? <p className="admin-empty">{text.empty}</p> : null}
+                </div>
+              ) : null}
+              {tab === "audit" ? (
+                <div className="admin-list" role="list">
+                  {audit.map((event) => (
+                    <article className="admin-row audit-row" role="listitem" key={event.id}>
+                      <span className="admin-row-kind">{event.action}</span>
+                      <strong>{event.actor}</strong>
+                      <small>{event.objectKey || event.draftId || "admin workspace"} · {new Date(event.occurredAt).toLocaleString(locale)}</small>
+                    </article>
+                  ))}
+                  {!audit.length ? <p className="admin-empty">{text.empty}</p> : null}
+                </div>
+              ) : null}
+            </section>
+
+            <section className="admin-editor-panel" aria-label={text.payload}>
+              {selected ? (
+                <>
+                  <div className="admin-editor-head">
+                    <div>
+                      <p className="admin-eyebrow">{selected.type === "draft" ? `${selected.value.status} / ${selected.value.operation}` : text.readOnly}</p>
+                      <h2>{objectLabel(selected.value.payload, selected.value.objectId)}</h2>
+                      <small>{selected.value.kind}:{selected.value.objectId}</small>
+                    </div>
+                    {selected.type === "object" ? (
+                      <div className="admin-actions">
+                        <Button type="button" variant="default" size="sm" className="admin-button primary" onClick={() => { setOperation("update"); setEditing(true); setPayloadText(JSON.stringify(selected.value.payload, null, 2)); }}>{text.edit}</Button>
+                        <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => { setOperation("archive"); setEditing(true); setPayloadText(JSON.stringify(selected.value.payload, null, 2)); }}>{text.archive}</Button>
+                      </div>
+                    ) : null}
+                  </div>
+                  {selected.type === "draft" && selected.value.baseHash ? <p className="admin-hash">{text.baseHash}: {selected.value.baseHash}</p> : null}
+                  {selected.type === "draft" && selected.value.reviewNote ? <p className="admin-review-note">{text.reviewNote}: {selected.value.reviewNote}</p> : null}
+                  <label className="admin-payload-label">
+                    <span>{text.payload}</span>
+                    <Textarea value={payloadText} onChange={(event) => setPayloadText(event.target.value)} readOnly={!editing} spellCheck={false} />
+                  </label>
+                  {editing && selected.type === "object" ? <label className="admin-id-field"><span>{text.objectId}</span><Input value={objectId} onChange={(event) => setObjectId(event.target.value)} readOnly={operation !== "create"} /></label> : null}
+                  <div className="admin-actions">
+                    {editing ? <Button type="button" variant="default" size="sm" className="admin-button primary" disabled={busy} onClick={() => void saveDraft()}>{text.save}</Button> : null}
+                    {selected.type === "draft" && selected.value.status === "draft" ? <Button type="button" variant="default" size="sm" className="admin-button primary" disabled={busy} onClick={() => void submitForReview()}>{text.submit}</Button> : null}
+                    {selected.type === "draft" && selected.value.status === "in_review" && isReviewer ? <>
+                      <Input className="admin-review-input" value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} placeholder={text.reviewNote} aria-label={text.reviewNote} />
+                      <Button type="button" variant="default" size="sm" className="admin-button primary" disabled={busy} onClick={() => void review("approved")}>{text.approve}</Button>
+                      <Button type="button" variant="destructive" size="sm" className="admin-button danger" disabled={busy} onClick={() => void review("rejected")}>{text.reject}</Button>
+                    </> : null}
+                    {selected.type === "draft" && ["draft", "rejected"].includes(selected.value.status) ? <Button type="button" variant="destructive" size="sm" className="admin-button danger" disabled={busy} onClick={() => void cancelDraft()}>{text.cancel}</Button> : null}
+                  </div>
+                </>
+              ) : (
+                <div className="admin-empty admin-editor-empty">{text.noSelection}</div>
+              )}
+              {error && session ? <p className="admin-message error" role="alert">{error}</p> : null}
+              {notice ? <p className="admin-message success" role="status">{notice}</p> : null}
+              {!error && session && selected?.type === "object" && !editing ? <p className="admin-message muted">{text.readOnly}</p> : null}
+            </section>
+          </div>
+        </>
+      ) : null}
+    </main>
+  );
+}

@@ -65,3 +65,4 @@ A source may document a belief, claim, or practice without MFTL endorsing it or 
 
 - [Research loop + public API](RESEARCH-LOOP.md)
 - [Public / operator boundary](PUBLIC-OPERATOR-BOUNDARY.md)
+- [Admin workspace](ADMIN-WORKSPACE.md)

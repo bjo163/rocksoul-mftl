@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocale } from "../../i18n/locale";
 
 export interface MetricBarsProps {
   title: string;
@@ -6,6 +7,7 @@ export interface MetricBarsProps {
 }
 
 export function MetricBars({ title, data }: MetricBarsProps) {
+  const { t } = useLocale();
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...rows.map(([, value]) => value));
 
@@ -24,7 +26,7 @@ export function MetricBars({ title, data }: MetricBarsProps) {
             </div>
           ))
         ) : (
-          <span className="muted">Data belum tersedia.</span>
+          <span className="muted">{t("noData")}</span>
         )}
       </div>
     </section>

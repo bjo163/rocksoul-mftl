@@ -1,11 +1,13 @@
 import React from "react";
 import type { CorpusRecord } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 
 export interface EvidenceCoverageProps {
   records: CorpusRecord[];
 }
 
 export function EvidenceCoverage({ records }: EvidenceCoverageProps) {
+  const { t } = useLocale();
   const claims = records.flatMap((r) =>
     r.detail.claims.map((c) => ({
       record: r,
@@ -17,8 +19,8 @@ export function EvidenceCoverage({ records }: EvidenceCoverageProps) {
   return (
     <section className="obs-card">
       <div className="obs-title">
-        <p className="mw-eyebrow">P1 / CAKUPAN BUKTI TERVERIFIKASI</p>
-        <h3>Kepadatan Rujukan Klaim</h3>
+        <p className="mw-eyebrow">{t("evidenceCoverageEyebrow")}</p>
+        <h3>{t("claimReferenceDensity")}</h3>
       </div>
       <div className="coverage-heat">
         {claims.map((x) => {
@@ -30,7 +32,7 @@ export function EvidenceCoverage({ records }: EvidenceCoverageProps) {
               <span>{x.claim.id.replace("CLAIM-", "")}</span>
               <i />
               <strong>
-                {x.edges.length} bukti · {sources} sumber
+                {x.edges.length} {t("evidenceCount")} · {sources} {t("sourceCount")}
               </strong>
             </div>
           );

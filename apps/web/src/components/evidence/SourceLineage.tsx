@@ -1,24 +1,26 @@
 import React from "react";
 import type { CorpusRecord, Source } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 
 export interface SourceLineageProps {
   record: CorpusRecord | null;
 }
 
 export function SourceLineage({ record }: SourceLineageProps) {
+  const { t } = useLocale();
   if (!record) return null;
 
   const tier = (s: Source) =>
     s.primary_source || s.authority === "primary"
-      ? "01 SUMBER PRIMER"
+      ? t("primarySource")
       : s.authority === "academic" || s.authority === "institutional"
-      ? "02 RUJUKAN AKADEMIK"
-      : "03 KONTEKS LITERATUR";
+      ? t("academicReference")
+      : t("contextualLiterature");
 
   return (
     <section className="obs-card">
       <div className="obs-title">
-        <p className="mw-eyebrow">P1 / SILSILAH RUJUKAN SUMBER</p>
+        <p className="mw-eyebrow">{t("sourceLineageEyebrow")}</p>
         <h3>{record.title}</h3>
       </div>
       <div className="lineage-list">
@@ -27,8 +29,8 @@ export function SourceLineage({ record }: SourceLineageProps) {
             <span>{tier(s)}</span>
             <strong>{s.title}</strong>
             <small>
-              {s.authority ?? s.source_type ?? "tidak tercatat"} →{" "}
-              {record.detail.claims.filter((c) => c.source_basis.includes(s.id)).length} klaim terkait
+              {s.authority ?? s.source_type ?? t("sourceNotRecorded")} →{" "}
+              {record.detail.claims.filter((c) => c.source_basis.includes(s.id)).length} {t("claimsLinked")}
             </small>
           </div>
         ))}

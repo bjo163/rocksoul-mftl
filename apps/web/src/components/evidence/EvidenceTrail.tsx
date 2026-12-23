@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Badge, MoonWitnessAssetImage } from "@rocksoul/ui";
+import { MoonWitnessAssetImage, StatusBadge } from "@rocksoul/ui";
+import { Button } from "@rocksoul/ui/components/ui/button";
 import type { CorpusRecord } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 import { useClaimChallenge } from "../../hooks/useClaimChallenge";
 
 export interface EvidenceTrailProps {
@@ -12,6 +14,7 @@ function pct(value: number | null): string {
 }
 
 export function EvidenceTrail({ record }: EvidenceTrailProps) {
+  const { t } = useLocale();
   const [selectedClaimId, setSelectedClaimId] = useState<string | null>(record.detail.claims[0]?.id ?? null);
   const { challenge, loading: challengeLoading, error: challengeError } = useClaimChallenge(selectedClaimId);
 
@@ -29,15 +32,15 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
     <section className="graph-panel" aria-labelledby="evidence-graph-title">
       <div className="panel-heading">
         <div>
-          <p className="mw-eyebrow">GRAF SILSILAH RUJUKAN (PROVENANCE)</p>
-          <h3 id="evidence-graph-title">Narasi Kisah → Klaim Inti → Bukti Rujukan → Sumber Primer</h3>
+          <p className="mw-eyebrow">{t("evidenceTrail")}</p>
+          <h3 id="evidence-graph-title">{t("evidenceTrailTitle")}</h3>
         </div>
-        <Badge variant="unresolved">DESKRIPSI NARASI · BUKAN PENGHAKIMAN</Badge>
+        <StatusBadge variant="unresolved">{t("descriptionNotVerdict")}</StatusBadge>
       </div>
 
       <div className="trail-grid">
         <div className="trail-column">
-          <p className="trail-label">KISAH / SUBJEK</p>
+          <p className="trail-label">{t("storySubject")}</p>
           <div className="trail-node is-story">
             <MoonWitnessAssetImage pack="correlation-semantics" file="svg/node-story.svg" alt="" aria-hidden="true" />
             <strong>{record.title}</strong>
@@ -46,14 +49,15 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
         </div>
 
         <div className="trail-column">
-          <p className="trail-label">KLAIM TERIDENTIFIKASI</p>
+          <p className="trail-label">{t("identifiedClaims")}</p>
           <div className="trail-stack">
             {record.detail.claims.length ? (
               record.detail.claims.map((claim) => (
-                <button
+                <Button
                   key={claim.id}
                   type="button"
-                  className={`trail-node trail-button ${selectedClaimId === claim.id ? "is-active" : ""}`}
+                  variant="ghost"
+                  className={`trail-node trail-button h-auto whitespace-normal text-left normal-case tracking-normal ${selectedClaimId === claim.id ? "is-active" : ""}`}
                   onClick={() => setSelectedClaimId(claim.id)}
                   aria-pressed={selectedClaimId === claim.id}
                 >
@@ -67,16 +71,16 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
                     <strong>{claim.predicate ?? claim.id}</strong>
                     <small>{claim.epistemic_status ?? claim.object ?? claim.claim_type ?? claim.id}</small>
                   </span>
-                </button>
+                </Button>
               ))
             ) : (
-              <p className="muted">Belum ada klaim atomik terlampir.</p>
+              <p className="muted">{t("noAtomicClaims")}</p>
             )}
           </div>
         </div>
 
         <div className="trail-column">
-          <p className="trail-label">DATA & BUKTI PENDUKUNG</p>
+          <p className="trail-label">{t("evidenceData")}</p>
           <div className="trail-stack">
             {activeEvidence.length ? (
               activeEvidence.map((edge) => (
@@ -96,13 +100,13 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
                 </div>
               ))
             ) : (
-              <p className="muted">Belum ada bukti terkait untuk klaim ini.</p>
+              <p className="muted">{t("noEvidenceForClaim")}</p>
             )}
           </div>
         </div>
 
         <div className="trail-column">
-          <p className="trail-label">SUMBER RUJUKAN</p>
+          <p className="trail-label">{t("sourceReferencesTitle")}</p>
           <div className="trail-stack">
             {record.detail.sources.map((source) => (
               <a
@@ -122,7 +126,7 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
                   <strong>{source.title}</strong>
                   <small>
                     {source.primary_source
-                      ? "SUMBER PRIMER"
+                      ? t("primarySource")
                       : source.authority ?? source.source_type ?? source.id}
                   </small>
                 </span>
@@ -133,17 +137,17 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
       </div>
 
       <div className="graph-text-equivalent">
-        <strong>Penjelasan graf:</strong>{" "}
+        <strong>{t("graphExplanation")}</strong>{" "}
         {selectedClaimId
-          ? `${selectedClaimId} memiliki ${activeEvidence.length} tautan bukti yang terhubung ke ${activeSourceIds.size} catatan sumber rujukan.`
-          : `${record.id} memiliki ${record.detail.claims.length} klaim dan ${record.detail.evidence.length} tautan bukti.`}
+          ? `${selectedClaimId} · ${activeEvidence.length} ${t("evidenceEdges")} · ${activeSourceIds.size} ${t("sourceEntries")}.`
+          : `${record.id} · ${record.detail.claims.length} ${t("atomicClaimsLabel")} · ${record.detail.evidence.length} ${t("evidenceEdges")}.`}
       </div>
 
       {challengeLoading ? (
         <div className="challenge-panel" role="status">
           <div className="challenge-panel-status">
-            <p className="mw-eyebrow">MEMUAT TELAAH KOMPARATIF…</p>
-            <small>Mengambil parameter pembanding dan penjelasan alternatif untuk {selectedClaimId}.</small>
+            <p className="mw-eyebrow">{t("challengeLoading")}</p>
+            <small>{t("challengeLoadingDetail")} {selectedClaimId}.</small>
           </div>
         </div>
       ) : null}
@@ -151,8 +155,8 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
       {!challengeLoading && challengeError ? (
         <div className="challenge-panel" role="status">
           <div className="challenge-panel-status">
-            <p className="mw-eyebrow">TELAAH KOMPARATIF BELUM TERSEDIA</p>
-            <small>Data tantangan klaim untuk {selectedClaimId} belum dapat dimuat pada sesi ini.</small>
+            <p className="mw-eyebrow">{t("challengeUnavailable")}</p>
+            <small>{t("challengeUnavailableDetail")} {selectedClaimId}.</small>
           </div>
         </div>
       ) : null}
@@ -160,23 +164,23 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
       {challenge ? (
         <div className="challenge-panel">
           <div>
-            <p className="mw-eyebrow">PERSPEKTIF KOMPARATIF & PEMBANDING</p>
+            <p className="mw-eyebrow">{t("comparativePerspectives")}</p>
             <strong>
-              {challenge.strongest_counterevidence?.summary ?? "Belum ada catatan pembanding eksplisit yang dicatat."}
+              {challenge.strongest_counterevidence?.summary ?? t("noExplicitCounterevidence")}
             </strong>
           </div>
           <div>
-            <p className="mw-eyebrow">ALTERNATIF PENJELASAN KONTEKSTUAL</p>
+            <p className="mw-eyebrow">{t("contextualAlternatives")}</p>
             <ul>
               {challenge.alternative_explanations.length ? (
                 challenge.alternative_explanations.map((item) => <li key={item}>{item}</li>)
               ) : (
-                <li>Tersedia dalam telaah lanjutan.</li>
+                <li>{t("furtherReviewAvailable")}</li>
               )}
             </ul>
           </div>
           <div>
-            <p className="mw-eyebrow">PARAMETER PENGAYAAN BUKTI</p>
+            <p className="mw-eyebrow">{t("evidenceEnrichment")}</p>
             <ul>
               {challenge.what_would_change_this.map((item) => (
                 <li key={item}>{item}</li>

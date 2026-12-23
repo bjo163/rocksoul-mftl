@@ -4,16 +4,22 @@
   "version": "0.4.0",
   "type": "module",
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/admin-api"
   ],
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "index": "node scripts/build-index.mjs",
     "dev": "npm run index && npm --workspace @mftl/web run dev",
-    "build": "npm run validate && npm run index && npm --workspace @mftl/web run build",
+    "build": "npm run validate && npm run admin:check && npm run index && npm --workspace @mftl/web run build",
     "api:build": "npm --workspace @mftl/web run api:build",
+    "admin:dev": "npm --workspace @mftl/admin-api run dev",
+    "admin:db:migrate": "npm --workspace @mftl/admin-api run db:migrate",
+    "admin:import:dry-run": "npm --workspace @mftl/admin-api run import:dry-run",
+    "admin:import:apply": "npm --workspace @mftl/admin-api run import:apply",
+    "admin:check": "npm --workspace @mftl/admin-api run check",
     "test": "npm run index && npm run api:build && node --test tests/*.test.mjs",
-    "ci": "npm run validate && npm run test && npm --workspace @mftl/web run build",
+    "ci": "npm run validate && npm run admin:check && npm run test && npm --workspace @mftl/web run build",
     "research:scout": "node scripts/research-scout.mjs",
     "research:steward": "node scripts/research-steward.mjs",
     "research:dry": "RESEARCH_SCOUT_DRY_RUN=1 node scripts/research-scout.mjs"

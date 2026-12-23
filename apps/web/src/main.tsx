@@ -4,6 +4,7 @@ import { MoonWitnessAssetProvider } from "@rocksoul/ui";
 import "@rocksoul/ui/styles.css";
 import "./style.css";
 import { App } from "./App";
+import { LocaleProvider } from "./i18n/locale";
 
 const ASSET_BASE =
   "https://raw.githubusercontent.com/bjo163/rocksoul-assets/7d924d5915364b222e1d1287e493f4b742e283a3/moonwitness";
@@ -15,8 +16,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <React.StrictMode>
-    <MoonWitnessAssetProvider baseUrl={ASSET_BASE}>
-      <App />
-    </MoonWitnessAssetProvider>
+    <LocaleProvider>
+      <MoonWitnessAssetProvider baseUrl={ASSET_BASE}>
+        <App />
+      </MoonWitnessAssetProvider>
+    </LocaleProvider>
   </React.StrictMode>
 );

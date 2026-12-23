@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocale } from "../../i18n/locale";
 
 export interface HeroMetricsProps {
   counts: {
@@ -12,17 +13,18 @@ export interface HeroMetricsProps {
 }
 
 export function HeroMetrics({ counts, benchmark }: HeroMetricsProps) {
+  const { t } = useLocale();
   const metricItems = [
-    [counts.canonical_records, "REKOR KANONIKAL", "terverifikasi"],
-    [counts.candidates, "KANDIDAT TELAAH", "dalam penelaahan"],
-    [counts.claims, "KLAIM ATOMIK", "analisis konteks"],
-    [counts.sources, "SUMBER PRIMER/SEKUNDER", "terdokumentasi"],
-    [counts.evidence, "TAUTAN BUKTI", "terpetakan"],
-    [benchmark, "CAKUPAN BENCHMARK", "aktif"],
+    [counts.canonical_records, t("canonicalRecords"), t("reviewed")],
+    [counts.candidates, t("candidates"), t("underReview")],
+    [counts.claims, t("atomicClaims"), t("contextualAnalysis")],
+    [counts.sources, t("sources"), t("documented")],
+    [counts.evidence, t("evidenceLinks"), t("mapped")],
+    [benchmark, t("benchmarkCoverage"), t("active")],
   ] as const;
 
   return (
-    <section className="hero-metrics" aria-label="Metrik Korpus Penelitian">
+    <section className="hero-metrics" aria-label={t("metricSection")}>
       {metricItems.map(([value, label, state]) => (
         <div key={String(label)}>
           <strong>{value}</strong>
@@ -31,12 +33,8 @@ export function HeroMetrics({ counts, benchmark }: HeroMetricsProps) {
         </div>
       ))}
       <div className="metric-mantra">
-        <strong>
-          KEARIFAN MANUSIA.
-          <br />
-          KEJERNIHAN SISTEM.
-        </strong>
-        <span>MENUJU PEMAHAMAN YANG LEBIH CERAH & BERIMBANG.</span>
+        <strong>{t("humanWisdom")}</strong>
+        <span>{t("brighterTomorrow")}</span>
       </div>
     </section>
   );

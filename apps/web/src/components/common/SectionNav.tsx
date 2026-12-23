@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from "react";
+import { useLocale } from "../../i18n/locale";
 
-const NAV_ITEMS = [
-  ["observatory", "Meja Riset"],
-  ["matrix-focus", "Bukti Berimbang"],
-  ["benchmark", "Batas Cakupan"],
-  ["map", "Peta Persebaran"],
-  ["conspiracy", "Kajian Perspektif"],
-  ["explorer", "Koleksi Narasi"],
-  ["method", "Metodologi"],
+const NAV_KEYS = [
+  ["observatory", "navResearch"],
+  ["matrix-focus", "navEvidence"],
+  ["benchmark", "navBenchmark"],
+  ["map", "navMap"],
+  ["conspiracy", "navPerspectives"],
+  ["explorer", "navArchive"],
+  ["method", "navMethod"],
 ] as const;
 
 export function SectionNav() {
   const [active, setActive] = useState<string>("observatory");
+  const { t } = useLocale();
 
   useEffect(() => {
-    const nodes = NAV_ITEMS.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const nodes = NAV_KEYS.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -30,12 +32,12 @@ export function SectionNav() {
   }, []);
 
   return (
-    <nav className="section-rail" aria-label="Navigasi Observatorium Riset">
-      <span className="section-rail-label">TELUSURI /</span>
+    <nav className="section-rail" aria-label={t("sectionNavigation")}>
+      <span className="section-rail-label">{t("searchSection")} /</span>
       <div>
-        {NAV_ITEMS.map(([id, label]) => (
+        {NAV_KEYS.map(([id, key]) => (
           <a key={id} href={`#${id}`} className={active === id ? "is-active" : ""}>
-            {label}
+            {t(key)}
           </a>
         ))}
       </div>

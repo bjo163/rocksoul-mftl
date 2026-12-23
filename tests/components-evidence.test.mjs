@@ -20,7 +20,11 @@ test("Evidence components exist and present balanced dual-perspective UI", () =>
   }
 
   const trailContent = fs.readFileSync(path.join(root, "apps/web/src/components/evidence/EvidenceTrail.tsx"), "utf8");
-  assert.ok(trailContent.includes("DESKRIPSI NARASI · BUKAN PENGHAKIMAN") || trailContent.includes("not a verdict") || trailContent.includes("verdict"), "Trail must emphasize objective non-verdict review");
+  assert.ok(trailContent.includes('t("descriptionNotVerdict")'), "Trail must emphasize objective non-verdict review through the shared i18n key");
+
+  const messagesContent = fs.readFileSync(path.join(root, "apps/web/src/i18n/messages.ts"), "utf8");
+  assert.ok(messagesContent.includes('descriptionNotVerdict: "DESCRIPTION · NOT A VERDICT"'), "English UI must keep the non-verdict wording");
+  assert.ok(messagesContent.includes('descriptionNotVerdict: "DESKRIPSI · BUKAN VONIS"'), "Indonesian UI must keep the non-verdict wording");
   assert.ok(trailContent.includes("useClaimChallenge"), "EvidenceTrail must use useClaimChallenge hook");
 
   const matrixContent = fs.readFileSync(path.join(root, "apps/web/src/components/evidence/ClaimEvidenceMatrix.tsx"), "utf8");

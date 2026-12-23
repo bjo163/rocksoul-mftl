@@ -1,6 +1,7 @@
 import React from "react";
-import { Badge, MoonWitnessAssetImage } from "@rocksoul/ui";
+import { MoonWitnessAssetImage, StatusBadge } from "@rocksoul/ui";
 import type { CorpusRecord } from "../../api/types";
+import { useLocale } from "../../i18n/locale";
 import { EvidenceTrail } from "../evidence/EvidenceTrail";
 
 export interface RecordDetailProps {
@@ -19,6 +20,14 @@ function confidenceVariant(value: number | null) {
 }
 
 export function RecordDetail({ record }: RecordDetailProps) {
+  const { t } = useLocale();
+  const statusLabels: Record<string, string> = {
+    discovered: t("statusDiscovered"),
+    sourced: t("statusSourced"),
+    reviewed: t("statusReviewed"),
+    assessed: t("statusAssessed"),
+    published: t("statusPublished"),
+  };
   return (
     <section className="record-detail" id="record-detail" aria-labelledby="record-detail-title">
       <div className="detail-hero dossier-hero">
@@ -35,13 +44,13 @@ export function RecordDetail({ record }: RecordDetailProps) {
             {record.family} / {record.record_type}
           </p>
           <h2 id="record-detail-title">{record.title}</h2>
-          <p className="detail-summary">{record.detail.summary ?? "Detail rekaman korpus kanonikal."}</p>
+          <p className="detail-summary">{record.detail.summary ?? t("canonicalRecordDefault")}</p>
           <span className="dossier-ref">{record.id}</span>
         </div>
         <div className="detail-meta dossier-meta">
-          <Badge variant={confidenceVariant(record.confidence)}>keyakinan {pct(record.confidence)}</Badge>
-          <Badge variant="neutral">{record.status}</Badge>
-          <span>{record.region ?? "GLOBAL / TIDAK TERIKAT WILAYAH"}</span>
+          <StatusBadge variant={confidenceVariant(record.confidence)}>{t("confidence")} {pct(record.confidence)}</StatusBadge>
+          <StatusBadge variant="neutral">{statusLabels[record.status] ?? record.status}</StatusBadge>
+          <span>{record.region ?? t("globalRegion")}</span>
           {record.detail.earliest_attestation ? <span>{record.detail.earliest_attestation}</span> : null}
         </div>
       </div>
@@ -49,19 +58,19 @@ export function RecordDetail({ record }: RecordDetailProps) {
       <div className="detail-stats">
         <div>
           <strong>{record.detail.claims.length}</strong>
-          <span>klaim atomik</span>
+          <span>{t("atomicClaimsLabel")}</span>
         </div>
         <div>
           <strong>{record.detail.sources.length}</strong>
-          <span>sumber rujukan</span>
+          <span>{t("sourceReferences")}</span>
         </div>
         <div>
           <strong>{record.detail.evidence.length}</strong>
-          <span>tautan bukti</span>
+          <span>{t("evidenceLinksLabel")}</span>
         </div>
         <div>
           <strong>{record.detail.entities.length}</strong>
-          <span>entitas terkait</span>
+          <span>{t("relatedEntitiesLabel")}</span>
         </div>
       </div>
 
@@ -69,16 +78,16 @@ export function RecordDetail({ record }: RecordDetailProps) {
 
       <div className="detail-columns">
         <section className="detail-card">
-          <p className="mw-eyebrow">KONTEKS NARASI & KANDUNGAN HIKMAH</p>
-          <p>{record.detail.long_description ?? record.detail.summary ?? "Belum ada uraian panjang tersimpan."}</p>
+          <p className="mw-eyebrow">{t("narrativeContext")}</p>
+          <p>{record.detail.long_description ?? record.detail.summary ?? t("longDescriptionMissing")}</p>
           {record.detail.tradition ? (
             <p className="muted">
-              <strong>Tradisi Asal:</strong> {record.detail.tradition}
+              <strong>{t("originTradition")}</strong> {record.detail.tradition}
             </p>
           ) : null}
         </section>
         <section className="detail-card">
-          <p className="mw-eyebrow">ENTITAS & TOKOH TERKAIT</p>
+          <p className="mw-eyebrow">{t("relatedEntities")}</p>
           <div className="chip-list">
             {record.detail.entities.length ? (
               record.detail.entities.map((entity) => (
@@ -88,7 +97,7 @@ export function RecordDetail({ record }: RecordDetailProps) {
                 </span>
               ))
             ) : (
-              <span className="muted">Belum ada entitas tertaut.</span>
+              <span className="muted">{t("noLinkedEntities")}</span>
             )}
           </div>
         </section>

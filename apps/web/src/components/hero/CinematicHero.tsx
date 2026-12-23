@@ -1,7 +1,10 @@
 import React from "react";
-import { Button, MoonWitnessAssetImage } from "@rocksoul/ui";
+import { MoonWitnessAssetImage } from "@rocksoul/ui";
+import { Button } from "@rocksoul/ui/components/ui/button";
+import { useLocale } from "../../i18n/locale";
 
 export function CinematicHero() {
+  const { t } = useLocale();
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -25,38 +28,25 @@ export function CinematicHero() {
       <div className="cinematic-scrim" />
 
       <div className="cinematic-content">
-        <p className="mw-eyebrow">SUMBER OTENTIK · PEMAHAMAN BERIMBANG</p>
+        <p className="mw-eyebrow">{t("heroEyebrow")}</p>
         <div className="hero-title-block">
           <strong>MFTL</strong>
-          <h1>
-            OBSERVATORIUM TELAAH
-            <br />
-            NARASI PERADABAN
-          </h1>
+          <h1>{t("heroTitle")}</h1>
         </div>
-        <p className="hero-lede">
-          Penelitian terstruktur yang menelusuri kisah dari sumber otentik hingga keterkaitan bukti lintas zaman,
-          budaya, naskah, dan perspektif komparatif yang saling melengkapi.
-        </p>
+        <p className="hero-lede">{t("heroDescription")}</p>
         <div className="hero-actions">
-          <Button onClick={() => scrollTo("explorer")}>Jelajahi Arsip →</Button>
-          <Button variant="secondary" onClick={() => scrollTo("observatory")}>
-            Buka Meja Riset
-          </Button>
+          <Button onClick={() => scrollTo("explorer")}>{t("exploreArchive")}</Button>
+          <Button variant="secondary" onClick={() => scrollTo("observatory")}>{t("openResearchDesk")}</Button>
         </div>
         <div className="hero-mantra">
-          <em>Kebenaran meninggalkan jejak yang jernih.</em>
-          <span>TELISIK · DOKUMENTASIKAN · BANDINGKAN · PAHAMI SECARA SEIMBANG</span>
+          <em>{t("heroMantra")}</em>
+          <span>{t("footerMethod")}</span>
         </div>
       </div>
 
       <div className="hero-signal">
         <MoonWitnessAssetImage pack="data-viz" file="charts/node-link-correlation.svg" alt="" aria-hidden="true" />
-        <span>
-          RUANG LINTAS ZAMAN.
-          <br />
-          PERTANYAAN UNIVERSAL YANG SAMA.
-        </span>
+        <span>{t("heroSignal")}</span>
       </div>
     </section>
   );
