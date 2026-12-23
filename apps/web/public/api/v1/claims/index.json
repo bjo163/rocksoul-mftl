@@ -1,0 +1,153 @@
+{
+  "data": [
+    {
+      "id": "CLAIM-MES-INANA-001",
+      "subject": "ENTITY-MES-INANA",
+      "predicate": "descends_to",
+      "object": "underworld",
+      "claim_type": "supernatural_narrative",
+      "source_basis": [
+        "SOURCE-ETCSL-INANA-DESCENT",
+        "SOURCE-CDLI-P275004"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-MES-INANA-001",
+        "EVIDENCE-MES-INANA-006"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "Confidence concerns the claim's presence in the Sumerian textual tradition, not empirical verification of an underworld journey.",
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-001"
+    },
+    {
+      "id": "CLAIM-MES-INANA-002",
+      "subject": "ENTITY-MES-INANA",
+      "predicate": "passes_through",
+      "object": "seven gates where regalia are removed",
+      "claim_type": "textual_attestation",
+      "source_basis": [
+        "SOURCE-ETCSL-INANA-DESCENT"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-MES-INANA-002"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "ETCSL lines 114–163 describe the seven-gate sequence and successive removal of regalia.",
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-002"
+    },
+    {
+      "id": "CLAIM-MES-INANA-003",
+      "subject": "ENTITY-MES-INANA",
+      "predicate": "is_judged_and_turned_into",
+      "object": "a corpse hung on a hook",
+      "claim_type": "supernatural_narrative",
+      "source_basis": [
+        "SOURCE-ETCSL-INANA-DESCENT"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-MES-INANA-003"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "This is a narrative claim attested in the text, not a historical-event assertion.",
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-003"
+    },
+    {
+      "id": "CLAIM-MES-INANA-004",
+      "subject": "ENTITY-MES-INANA",
+      "predicate": "is_restored_by",
+      "object": "life-giving plant and life-giving water used by Enki's created agents",
+      "claim_type": "supernatural_narrative",
+      "source_basis": [
+        "SOURCE-ETCSL-INANA-DESCENT"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-MES-INANA-004"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "ETCSL lines 217–281 narrate Enki's intervention and Inana's restoration.",
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-004"
+    },
+    {
+      "id": "CLAIM-MES-INANA-005",
+      "subject": "ENTITY-MES-INANA",
+      "predicate": "must_provide",
+      "object": "a substitute in order to ascend from the underworld",
+      "claim_type": "supernatural_narrative",
+      "source_basis": [
+        "SOURCE-ETCSL-INANA-DESCENT"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-MES-INANA-005"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "ETCSL lines 282–289 state the substitute condition; later lines develop Dumuzid's role.",
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-005"
+    },
+    {
+      "id": "CLAIM-JERUSALEM-MARK13-001",
+      "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "predicate": "contains_prediction",
+      "object": "the Temple's great buildings will be thrown down so that no stone remains upon another",
+      "claim_type": "textual_attestation",
+      "source_basis": [
+        "SOURCE-RGBL-SBLGNT-MARK-13-2",
+        "SOURCE-RGBL-WEB-MARK-13-2"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-JERUSALEM-MARK13-001",
+        "EVIDENCE-JERUSALEM-MARK13-002"
+      ],
+      "epistemic_status": "supported_as_textual_attestation",
+      "confidence": 0.99,
+      "notes": "Confidence concerns what the Mark 13:2 textual tradition says, not the historical attribution or supernatural truth of the prediction.",
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-001"
+    },
+    {
+      "id": "CLAIM-JERUSALEM-MARK13-002",
+      "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "predicate": "is_associated_with_historical_event",
+      "object": "legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70",
+      "claim_type": "historical_comparison",
+      "source_basis": [
+        "SOURCE-RGBL-SBLGNT-MARK-13-2",
+        "SOURCE-MET-JERUSALEM-70"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-JERUSALEM-MARK13-003"
+      ],
+      "epistemic_status": "supported",
+      "confidence": 0.95,
+      "notes": "This is a subject-matter/historical comparison. It does not by itself establish supernatural predictive fulfillment.",
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-002"
+    },
+    {
+      "id": "CLAIM-JERUSALEM-MARK13-003",
+      "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "predicate": "composition_date_relative_to_70_CE",
+      "object": "scholarly dating is commonly placed around 65–75 CE, with debate over a pre- or post-destruction setting",
+      "claim_type": "chronology_claim",
+      "source_basis": [
+        "SOURCE-CAMBRIDGE-MARK-DATE"
+      ],
+      "evidence_ids": [
+        "EVIDENCE-JERUSALEM-MARK13-004"
+      ],
+      "epistemic_status": "supported",
+      "confidence": 0.9,
+      "notes": "The dating debate is material to claims that the text must be treated as an independently established pre-event prediction.",
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-003"
+    }
+  ]
+}

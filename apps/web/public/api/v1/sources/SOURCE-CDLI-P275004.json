@@ -1,0 +1,35 @@
+{
+  "data": {
+    "id": "SOURCE-CDLI-P275004",
+    "title": "CDLI P275004 — literary tablet witness to Inanna's Descent",
+    "source_type": "primary_text",
+    "primary_source": true,
+    "locator": "https://cdli.earth/artifacts/275004",
+    "author": null,
+    "date": "Old Babylonian (ca. 1900-1600 BCE)",
+    "authority": "primary",
+    "reliability": {
+      "score": 0.99,
+      "notes": "Artifact-level catalogue entry for a clay tablet excavated at Nippur; explicitly identified as a witness to ETCSL 1.04.01 Inanna's Descent."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://cdli.earth/artifacts/275004",
+        "accessed_at": "2026-09-07T18:26:10Z"
+      },
+      {
+        "type": "museum_id",
+        "value": "Penn Museum N 2986",
+        "accessed_at": null
+      },
+      {
+        "type": "catalog_id",
+        "value": "CDLI P275004",
+        "accessed_at": null
+      }
+    ],
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:SOURCE-CDLI-P275004"
+  }
+}

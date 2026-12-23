@@ -1,0 +1,16 @@
+{
+  "data": {
+    "id": "EVIDENCE-MES-INANA-001",
+    "target_id": "CLAIM-MES-INANA-001",
+    "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+    "stance": "supports",
+    "evidence_type": "textual",
+    "locator": "ETCSL 1.4.1, lines 1–5",
+    "summary": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
+    "analysis": "Direct textual attestation of the narrative proposition.",
+    "confidence": 0.99,
+    "status": "reviewed",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:EVIDENCE-MES-INANA-001"
+  }
+}

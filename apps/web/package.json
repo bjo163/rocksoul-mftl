@@ -10,15 +10,15 @@
     "api:build": "node scripts/static-api.mjs"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "typescript": "latest",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4",
+    "typescript": "^7.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "@rocksoul/ui": "github:bjo163/rocksoul-ui#99649beb4784ed43393f58d482186e9e4ef2a0a7"
   },
   "devDependencies": {
-    "@types/react": "latest",
-    "@types/react-dom": "latest"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
   }
 }

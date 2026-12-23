@@ -1,0 +1,20 @@
+{
+  "data": {
+    "id": "CLAIM-MES-INANA-002",
+    "subject": "ENTITY-MES-INANA",
+    "predicate": "passes_through",
+    "object": "seven gates where regalia are removed",
+    "claim_type": "textual_attestation",
+    "source_basis": [
+      "SOURCE-ETCSL-INANA-DESCENT"
+    ],
+    "evidence_ids": [
+      "EVIDENCE-MES-INANA-002"
+    ],
+    "epistemic_status": "supported_as_textual_attestation",
+    "confidence": 0.99,
+    "notes": "ETCSL lines 114–163 describe the seven-gate sequence and successive removal of regalia.",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-002"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "SOURCE-ORACC-INANA-ISHTAR",
+    "title": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
+    "source_type": "reference_work",
+    "primary_source": false,
+    "locator": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+    "author": "Ancient Mesopotamian Gods and Goddesses project",
+    "date": null,
+    "authority": "academic",
+    "reliability": {
+      "score": 0.96,
+      "notes": "University-hosted specialist reference for deity identity, names, functions, and Mesopotamian context."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+        "accessed_at": "2026-09-07T18:26:10Z"
+      }
+    ],
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:SOURCE-ORACC-INANA-ISHTAR"
+  }
+}

@@ -72,7 +72,7 @@ const challenges=claims.map(claim=>{
     strongest_counterevidence:counter.sort((a,b)=>(b.confidence??0)-(a.confidence??0))[0]??null,
     alternative_explanations:alternativesFor(claim),
     what_would_change_this:changeConditions(claim),
-    guardrail:"Absence of counterevidence is not proof of truth; challenge output is a review aid, not a verdict."
+    guardrail:"Ketiadaan bukti pembanding bukan bukti kebenaran mutlak; telaah komparatif ini adalah sarana kajian berimbang (review aid, not a verdict)."
   };
 });
 

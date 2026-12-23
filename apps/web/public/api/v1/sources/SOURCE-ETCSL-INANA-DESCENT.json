@@ -1,0 +1,30 @@
+{
+  "data": {
+    "id": "SOURCE-ETCSL-INANA-DESCENT",
+    "title": "Inana's descent to the nether world: translation",
+    "source_type": "reference_work",
+    "primary_source": false,
+    "locator": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+    "author": "The Electronic Text Corpus of Sumerian Literature (ETCSL)",
+    "date": "2000-01-21",
+    "authority": "academic",
+    "reliability": {
+      "score": 0.98,
+      "notes": "University scholarly corpus providing composite text, translation, manuscript-variation markers, bibliography, and line-level navigation."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+        "accessed_at": "2026-09-07T18:26:10Z"
+      },
+      {
+        "type": "citation",
+        "value": "ETCSL composition 1.4.1",
+        "accessed_at": null
+      }
+    ],
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:SOURCE-ETCSL-INANA-DESCENT"
+  }
+}

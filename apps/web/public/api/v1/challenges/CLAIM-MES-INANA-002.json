@@ -1,0 +1,33 @@
+{
+  "data": {
+    "schema_version": "claim-challenge.v0.1",
+    "claim_id": "CLAIM-MES-INANA-002",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-002",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "current_epistemic_status": "supported_as_textual_attestation",
+    "support": [
+      {
+        "id": "EVIDENCE-MES-INANA-002",
+        "target_id": "CLAIM-MES-INANA-002",
+        "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+        "stance": "supports",
+        "evidence_type": "textual",
+        "locator": "ETCSL 1.4.1, lines 114–163",
+        "summary": "Ereškigala orders seven gates controlled separately; the text then narrates removal of Inana's regalia gate by gate.",
+        "analysis": "Direct textual support with manuscript-variation markers preserved by ETCSL.",
+        "confidence": 0.99,
+        "status": "reviewed",
+        "record_id": "MYTH-MES-INANA-DESCENT-000001",
+        "qualified_ref": "mftl:EVIDENCE-MES-INANA-002"
+      }
+    ],
+    "counterevidence": [],
+    "strongest_counterevidence": null,
+    "alternative_explanations": [],
+    "what_would_change_this": [
+      "A stronger textual witness that materially changes the wording, attribution, or passage identity.",
+      "Provenance evidence showing the cited text does not support the extracted proposition."
+    ],
+    "guardrail": "Ketiadaan bukti pembanding bukan bukti kebenaran mutlak; telaah komparatif ini adalah sarana kajian berimbang (review aid, not a verdict)."
+  }
+}

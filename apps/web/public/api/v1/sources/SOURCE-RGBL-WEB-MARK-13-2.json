@@ -1,0 +1,30 @@
+{
+  "data": {
+    "id": "SOURCE-RGBL-WEB-MARK-13-2",
+    "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
+    "source_type": "primary_text",
+    "primary_source": true,
+    "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+    "author": "World English Bible / Rocksoul RGBL",
+    "date": "2020 stable edition",
+    "authority": "primary",
+    "reliability": {
+      "score": 0.98,
+      "notes": "Source-preserving English edition with provenance held by RGBL."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+        "accessed_at": "2026-09-07T21:28:21Z"
+      },
+      {
+        "type": "other",
+        "value": "rgbl:mw:passage:web-classic:2020:mar:13:2",
+        "accessed_at": "2026-09-07T21:28:21Z"
+      }
+    ],
+    "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "qualified_ref": "mftl:SOURCE-RGBL-WEB-MARK-13-2"
+  }
+}

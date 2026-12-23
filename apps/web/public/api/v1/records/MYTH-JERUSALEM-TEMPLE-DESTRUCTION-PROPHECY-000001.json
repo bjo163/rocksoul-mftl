@@ -1,0 +1,223 @@
+{
+  "data": {
+    "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "qualified_ref": "mftl:MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "title": "Temple Destruction Prediction in Mark 13:2",
+    "family": "F01",
+    "record_type": "prophecy_narrative",
+    "region": "Jerusalem / Roman Judaea narrative setting",
+    "status": "reviewed",
+    "confidence": 0.97,
+    "detail": {
+      "summary": "In Mark 13:2, Jesus is portrayed as telling a disciple that the Temple's great buildings will be thrown down so completely that no stone remains upon another. Later readers compare this wording with the Roman destruction of Jerusalem and the Second Temple in 70 CE. MFTL treats the wording as textual attestation and the text–event connection as an interpretive historical comparison; it does not infer supernatural fulfillment from the historical event alone.",
+      "long_description": "RGBL supplies the exact SBLGNT and World English Bible passage identities. LEGEND owns the independently evidenced 70 CE destruction event. SUPERHERO owns human witness/recorder intelligence such as Flavius Josephus. The dating of Mark relative to 70 CE remains a scholarly question, so this record intentionally separates the existence of a prediction narrative from claims about its historical timing, authorship, or supernatural fulfillment.",
+      "tradition": "Early Christian Gospel textual tradition",
+      "earliest_attestation": "commonly dated within ca. 65–75 CE scholarly range for Mark",
+      "entities": [],
+      "claims": [
+        {
+          "id": "CLAIM-JERUSALEM-MARK13-001",
+          "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+          "predicate": "contains_prediction",
+          "object": "the Temple's great buildings will be thrown down so that no stone remains upon another",
+          "claim_type": "textual_attestation",
+          "source_basis": [
+            "SOURCE-RGBL-SBLGNT-MARK-13-2",
+            "SOURCE-RGBL-WEB-MARK-13-2"
+          ],
+          "evidence_ids": [
+            "EVIDENCE-JERUSALEM-MARK13-001",
+            "EVIDENCE-JERUSALEM-MARK13-002"
+          ],
+          "epistemic_status": "supported_as_textual_attestation",
+          "confidence": 0.99,
+          "notes": "Confidence concerns what the Mark 13:2 textual tradition says, not the historical attribution or supernatural truth of the prediction."
+        },
+        {
+          "id": "CLAIM-JERUSALEM-MARK13-002",
+          "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+          "predicate": "is_associated_with_historical_event",
+          "object": "legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70",
+          "claim_type": "historical_comparison",
+          "source_basis": [
+            "SOURCE-RGBL-SBLGNT-MARK-13-2",
+            "SOURCE-MET-JERUSALEM-70"
+          ],
+          "evidence_ids": [
+            "EVIDENCE-JERUSALEM-MARK13-003"
+          ],
+          "epistemic_status": "supported",
+          "confidence": 0.95,
+          "notes": "This is a subject-matter/historical comparison. It does not by itself establish supernatural predictive fulfillment."
+        },
+        {
+          "id": "CLAIM-JERUSALEM-MARK13-003",
+          "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+          "predicate": "composition_date_relative_to_70_CE",
+          "object": "scholarly dating is commonly placed around 65–75 CE, with debate over a pre- or post-destruction setting",
+          "claim_type": "chronology_claim",
+          "source_basis": [
+            "SOURCE-CAMBRIDGE-MARK-DATE"
+          ],
+          "evidence_ids": [
+            "EVIDENCE-JERUSALEM-MARK13-004"
+          ],
+          "epistemic_status": "supported",
+          "confidence": 0.9,
+          "notes": "The dating debate is material to claims that the text must be treated as an independently established pre-event prediction."
+        }
+      ],
+      "sources": [
+        {
+          "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+          "title": "RGBL SBLGNT v1.2 — Mark 13:2",
+          "source_type": "primary_text",
+          "primary_source": true,
+          "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+          "author": "SBLGNT / Rocksoul RGBL",
+          "date": "SBLGNT v1.2 corpus expression",
+          "authority": "primary",
+          "reliability": {
+            "score": 0.99,
+            "notes": "Exact source-preserving Greek passage identity already validated inside RGBL."
+          },
+          "locators": [
+            {
+              "type": "url",
+              "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            },
+            {
+              "type": "other",
+              "value": "rgbl:mw:passage:sblgnt:v1-2:mark:13:2",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            }
+          ]
+        },
+        {
+          "id": "SOURCE-RGBL-WEB-MARK-13-2",
+          "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
+          "source_type": "primary_text",
+          "primary_source": true,
+          "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+          "author": "World English Bible / Rocksoul RGBL",
+          "date": "2020 stable edition",
+          "authority": "primary",
+          "reliability": {
+            "score": 0.98,
+            "notes": "Source-preserving English edition with provenance held by RGBL."
+          },
+          "locators": [
+            {
+              "type": "url",
+              "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            },
+            {
+              "type": "other",
+              "value": "rgbl:mw:passage:web-classic:2020:mar:13:2",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            }
+          ]
+        },
+        {
+          "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+          "title": "The Date of the Markan Gospel",
+          "source_type": "academic_article",
+          "primary_source": false,
+          "locator": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+          "author": "S. G. F. Brandon",
+          "date": "1961",
+          "authority": "academic",
+          "reliability": {
+            "score": 0.93,
+            "notes": "Scholarly discussion of the dating problem; useful as context rather than a final universal date verdict."
+          },
+          "locators": [
+            {
+              "type": "url",
+              "value": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            },
+            {
+              "type": "doi",
+              "value": "10.1017/S0028688500005336",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            }
+          ]
+        },
+        {
+          "id": "SOURCE-MET-JERUSALEM-70",
+          "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+          "source_type": "museum",
+          "primary_source": false,
+          "locator": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+          "author": "The Metropolitan Museum of Art",
+          "date": "2019",
+          "authority": "institutional",
+          "reliability": {
+            "score": 0.97,
+            "notes": "Museum scholarship summarizing the Roman siege, the 70 CE destruction of the Temple, and Josephus as a critical ancient source."
+          },
+          "locators": [
+            {
+              "type": "url",
+              "value": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+              "accessed_at": "2026-09-07T21:28:21Z"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "EVIDENCE-JERUSALEM-MARK13-001",
+          "target_id": "CLAIM-JERUSALEM-MARK13-001",
+          "source_id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+          "stance": "supports",
+          "evidence_type": "textual",
+          "locator": "rgbl:mw:content:sblgnt:v1-2:mark:13:2",
+          "summary": "RGBL's canonical SBLGNT record preserves Mark 13:2 in Greek and targets the exact passage ID.",
+          "analysis": "This establishes textual attestation of the prediction wording in the SBLGNT expression only.",
+          "confidence": 0.99,
+          "status": "reviewed"
+        },
+        {
+          "id": "EVIDENCE-JERUSALEM-MARK13-002",
+          "target_id": "CLAIM-JERUSALEM-MARK13-001",
+          "source_id": "SOURCE-RGBL-WEB-MARK-13-2",
+          "stance": "supports",
+          "evidence_type": "textual",
+          "locator": "rgbl:mw:content:web-classic:2020:mar:13:2",
+          "summary": "RGBL's World English Bible Classic 2020 expression independently exposes the same verse reference in English.",
+          "analysis": "This is a translation/expression witness, not an additional historical witness to the event.",
+          "confidence": 0.98,
+          "status": "reviewed"
+        },
+        {
+          "id": "EVIDENCE-JERUSALEM-MARK13-003",
+          "target_id": "CLAIM-JERUSALEM-MARK13-002",
+          "source_id": "SOURCE-MET-JERUSALEM-70",
+          "stance": "contextualizes",
+          "evidence_type": "historical",
+          "locator": "Judaea section discussing the 70 CE siege and Temple destruction",
+          "summary": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
+          "analysis": "The evidence supports a real historical event corresponding to the narrative's subject matter. It does not determine whether Mark 13:2 was composed before the event or whether the correspondence is supernatural fulfillment.",
+          "confidence": 0.97,
+          "status": "reviewed"
+        },
+        {
+          "id": "EVIDENCE-JERUSALEM-MARK13-004",
+          "target_id": "CLAIM-JERUSALEM-MARK13-003",
+          "source_id": "SOURCE-CAMBRIDGE-MARK-DATE",
+          "stance": "contextualizes",
+          "evidence_type": "historical",
+          "locator": "New Testament Studies 7(2), pp. 126–141",
+          "summary": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
+          "analysis": "This prevents the four-way integration from silently assuming a universally settled pre-70 composition date.",
+          "confidence": 0.93,
+          "status": "reviewed"
+        }
+      ]
+    }
+  }
+}

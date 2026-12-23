@@ -1,6 +1,6 @@
 {
   "schema_version": "corpus-index.v0.5",
-  "generated_at": "2026-09-08T04:18:00Z",
+  "generated_at": "2026-12-23T18:21:57.870Z",
   "counts": {
     "canonical_records": 2,
     "candidates": 16,
@@ -36,359 +36,29 @@
       "Middle East / Mesopotamia / Sumer": 1
     }
   },
-  "records": [
-    {
-      "id": "MYTH-MES-INANA-DESCENT-000001",
-      "title": "Inana's Descent to the Netherworld",
-      "family": "F01",
-      "record_type": "underworld_narrative",
-      "region": "Mesopotamia / Sumer",
-      "status": "reviewed",
-      "confidence": 0.97,
-      "detail": {
-        "summary": "A Sumerian literary composition in which Inana descends to the underworld, passes through seven gates while regalia are removed, is judged and killed within the narrative, is restored through Enki's intervention, and must provide a substitute in order to ascend.",
-        "long_description": "This canonical record describes what the Sumerian textual tradition says. ETCSL provides the scholarly composite text and translation, while CDLI P275004 supplies an Old Babylonian physical manuscript witness from Nippur. The record intentionally separates textual/historical attestation from empirical verification of supernatural events, and it does not collapse the Sumerian composition into the related Akkadian Ištar descent tradition.",
-        "tradition": "Sumerian literary and religious tradition",
-        "earliest_attestation": "ca. 1900–1600 BCE",
-        "entities": [
-          {
-            "id": "ENTITY-MES-INANA",
-            "name": "Inana",
-            "entity_type": "deity",
-            "roles": [
-              "central figure",
-              "descender"
-            ]
-          },
-          {
-            "id": "ENTITY-MES-ERESKIGALA",
-            "name": "Ereškigala",
-            "entity_type": "deity",
-            "roles": [
-              "underworld ruler",
-              "sister of Inana in the narrative"
-            ]
-          },
-          {
-            "id": "ENTITY-MES-NETI",
-            "name": "Neti",
-            "entity_type": "underworld_gatekeeper",
-            "roles": [
-              "chief doorman"
-            ]
-          },
-          {
-            "id": "ENTITY-MES-NINCUBURA",
-            "name": "Ninšubur",
-            "entity_type": "deity_or_divine_attendant",
-            "roles": [
-              "minister",
-              "escort",
-              "petitioner"
-            ]
-          },
-          {
-            "id": "ENTITY-MES-DUMUZID",
-            "name": "Dumuzid",
-            "entity_type": "deity",
-            "roles": [
-              "husband of Inana",
-              "later substitute figure"
-            ]
-          }
-        ],
-        "claims": [
-          {
-            "id": "CLAIM-MES-INANA-001",
-            "subject": "ENTITY-MES-INANA",
-            "predicate": "descends_to",
-            "object": "underworld",
-            "claim_type": "supernatural_narrative",
-            "source_basis": [
-              "SOURCE-ETCSL-INANA-DESCENT",
-              "SOURCE-CDLI-P275004"
-            ],
-            "confidence": 0.99
-          },
-          {
-            "id": "CLAIM-MES-INANA-002",
-            "subject": "ENTITY-MES-INANA",
-            "predicate": "passes_through",
-            "object": "seven gates where regalia are removed",
-            "claim_type": "textual_attestation",
-            "source_basis": [
-              "SOURCE-ETCSL-INANA-DESCENT"
-            ],
-            "confidence": 0.99
-          },
-          {
-            "id": "CLAIM-MES-INANA-003",
-            "subject": "ENTITY-MES-INANA",
-            "predicate": "is_judged_and_turned_into",
-            "object": "a corpse hung on a hook",
-            "claim_type": "supernatural_narrative",
-            "source_basis": [
-              "SOURCE-ETCSL-INANA-DESCENT"
-            ],
-            "confidence": 0.99
-          },
-          {
-            "id": "CLAIM-MES-INANA-004",
-            "subject": "ENTITY-MES-INANA",
-            "predicate": "is_restored_by",
-            "object": "life-giving plant and life-giving water used by Enki's created agents",
-            "claim_type": "supernatural_narrative",
-            "source_basis": [
-              "SOURCE-ETCSL-INANA-DESCENT"
-            ],
-            "confidence": 0.99
-          },
-          {
-            "id": "CLAIM-MES-INANA-005",
-            "subject": "ENTITY-MES-INANA",
-            "predicate": "must_provide",
-            "object": "a substitute in order to ascend from the underworld",
-            "claim_type": "supernatural_narrative",
-            "source_basis": [
-              "SOURCE-ETCSL-INANA-DESCENT"
-            ],
-            "confidence": 0.99
-          }
-        ],
-        "sources": [
-          {
-            "id": "SOURCE-ETCSL-INANA-DESCENT",
-            "title": "Inana's descent to the nether world: translation",
-            "source_type": "reference_work",
-            "primary_source": false,
-            "locator": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
-            "author": "The Electronic Text Corpus of Sumerian Literature (ETCSL)",
-            "date": "2000-01-21"
-          },
-          {
-            "id": "SOURCE-CDLI-P275004",
-            "title": "CDLI P275004 — literary tablet witness to Inanna's Descent",
-            "source_type": "primary_text",
-            "primary_source": true,
-            "locator": "https://cdli.earth/artifacts/275004",
-            "author": null,
-            "date": "Old Babylonian (ca. 1900-1600 BCE)"
-          },
-          {
-            "id": "SOURCE-ORACC-INANA-ISHTAR",
-            "title": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
-            "source_type": "reference_work",
-            "primary_source": false,
-            "locator": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
-            "author": "Ancient Mesopotamian Gods and Goddesses project",
-            "date": null
-          }
-        ],
-        "evidence": [
-          {
-            "id": "EVIDENCE-MES-INANA-001",
-            "target_id": "CLAIM-MES-INANA-001",
-            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "ETCSL 1.4.1, lines 1–5",
-            "summary": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-MES-INANA-002",
-            "target_id": "CLAIM-MES-INANA-002",
-            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "ETCSL 1.4.1, lines 114–163",
-            "summary": "Ereškigala orders seven gates controlled separately; the text then narrates removal of Inana's regalia gate by gate.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-MES-INANA-003",
-            "target_id": "CLAIM-MES-INANA-003",
-            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "ETCSL 1.4.1, lines 164–172",
-            "summary": "The Anuna render judgment against Inana; the composition says she is turned into a corpse and hung on a hook.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-MES-INANA-004",
-            "target_id": "CLAIM-MES-INANA-004",
-            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "ETCSL 1.4.1, lines 217–281",
-            "summary": "Enki creates two agents, gives life-giving plant/water, and the narrative states that Inana rises after they are applied.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-MES-INANA-005",
-            "target_id": "CLAIM-MES-INANA-005",
-            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "ETCSL 1.4.1, lines 282–289",
-            "summary": "The Anuna state that if Inana is to ascend from the underworld she must provide a substitute.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          }
-        ]
-      },
-      "qualified_ref": "mftl:MYTH-MES-INANA-DESCENT-000001"
-    },
-    {
-      "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
-      "title": "Temple Destruction Prediction in Mark 13:2",
-      "family": "F01",
-      "record_type": "prophecy_narrative",
-      "region": "Jerusalem / Roman Judaea narrative setting",
-      "status": "reviewed",
-      "confidence": 0.97,
-      "detail": {
-        "summary": "In Mark 13:2, Jesus is portrayed as telling a disciple that the Temple's great buildings will be thrown down so completely that no stone remains upon another. Later readers compare this wording with the Roman destruction of Jerusalem and the Second Temple in 70 CE. MFTL treats the wording as textual attestation and the text–event connection as an interpretive historical comparison; it does not infer supernatural fulfillment from the historical event alone.",
-        "long_description": "RGBL supplies the exact SBLGNT and World English Bible passage identities. LEGEND owns the independently evidenced 70 CE destruction event. SUPERHERO owns human witness/recorder intelligence such as Flavius Josephus. The dating of Mark relative to 70 CE remains a scholarly question, so this record intentionally separates the existence of a prediction narrative from claims about its historical timing, authorship, or supernatural fulfillment.",
-        "tradition": "Early Christian Gospel textual tradition",
-        "earliest_attestation": "commonly dated within ca. 65–75 CE scholarly range for Mark",
-        "entities": [],
-        "claims": [
-          {
-            "id": "CLAIM-JERUSALEM-MARK13-001",
-            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
-            "predicate": "contains_prediction",
-            "object": "the Temple's great buildings will be thrown down so that no stone remains upon another",
-            "claim_type": "textual_attestation",
-            "source_basis": [
-              "SOURCE-RGBL-SBLGNT-MARK-13-2",
-              "SOURCE-RGBL-WEB-MARK-13-2"
-            ],
-            "confidence": 0.99
-          },
-          {
-            "id": "CLAIM-JERUSALEM-MARK13-002",
-            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
-            "predicate": "is_associated_with_historical_event",
-            "object": "legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70",
-            "claim_type": "historical_comparison",
-            "source_basis": [
-              "SOURCE-RGBL-SBLGNT-MARK-13-2",
-              "SOURCE-MET-JERUSALEM-70"
-            ],
-            "confidence": 0.95
-          },
-          {
-            "id": "CLAIM-JERUSALEM-MARK13-003",
-            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
-            "predicate": "composition_date_relative_to_70_CE",
-            "object": "scholarly dating is commonly placed around 65–75 CE, with debate over a pre- or post-destruction setting",
-            "claim_type": "chronology_claim",
-            "source_basis": [
-              "SOURCE-CAMBRIDGE-MARK-DATE"
-            ],
-            "confidence": 0.9
-          }
-        ],
-        "sources": [
-          {
-            "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
-            "title": "RGBL SBLGNT v1.2 — Mark 13:2",
-            "source_type": "primary_text",
-            "primary_source": true,
-            "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
-            "author": "SBLGNT / Rocksoul RGBL",
-            "date": "SBLGNT v1.2 corpus expression"
-          },
-          {
-            "id": "SOURCE-RGBL-WEB-MARK-13-2",
-            "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
-            "source_type": "primary_text",
-            "primary_source": true,
-            "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
-            "author": "World English Bible / Rocksoul RGBL",
-            "date": "2020 stable edition"
-          },
-          {
-            "id": "SOURCE-CAMBRIDGE-MARK-DATE",
-            "title": "The Date of the Markan Gospel",
-            "source_type": "academic_article",
-            "primary_source": false,
-            "locator": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
-            "author": "S. G. F. Brandon",
-            "date": "1961"
-          },
-          {
-            "id": "SOURCE-MET-JERUSALEM-70",
-            "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
-            "source_type": "museum",
-            "primary_source": false,
-            "locator": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
-            "author": "The Metropolitan Museum of Art",
-            "date": "2019"
-          }
-        ],
-        "evidence": [
-          {
-            "id": "EVIDENCE-JERUSALEM-MARK13-001",
-            "target_id": "CLAIM-JERUSALEM-MARK13-001",
-            "source_id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "rgbl:mw:content:sblgnt:v1-2:mark:13:2",
-            "summary": "RGBL's canonical SBLGNT record preserves Mark 13:2 in Greek and targets the exact passage ID.",
-            "confidence": 0.99,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-JERUSALEM-MARK13-002",
-            "target_id": "CLAIM-JERUSALEM-MARK13-001",
-            "source_id": "SOURCE-RGBL-WEB-MARK-13-2",
-            "stance": "supports",
-            "evidence_type": "textual",
-            "locator": "rgbl:mw:content:web-classic:2020:mar:13:2",
-            "summary": "RGBL's World English Bible Classic 2020 expression independently exposes the same verse reference in English.",
-            "confidence": 0.98,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-JERUSALEM-MARK13-003",
-            "target_id": "CLAIM-JERUSALEM-MARK13-002",
-            "source_id": "SOURCE-MET-JERUSALEM-70",
-            "stance": "contextualizes",
-            "evidence_type": "historical",
-            "locator": "Judaea section discussing the 70 CE siege and Temple destruction",
-            "summary": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
-            "confidence": 0.97,
-            "status": "reviewed"
-          },
-          {
-            "id": "EVIDENCE-JERUSALEM-MARK13-004",
-            "target_id": "CLAIM-JERUSALEM-MARK13-003",
-            "source_id": "SOURCE-CAMBRIDGE-MARK-DATE",
-            "stance": "contextualizes",
-            "evidence_type": "historical",
-            "locator": "New Testament Studies 7(2), pp. 126–141",
-            "summary": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
-            "confidence": 0.93,
-            "status": "reviewed"
-          }
-        ]
-      },
-      "qualified_ref": "mftl:MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001"
-    }
-  ],
   "analytics": {
     "candidate_pipeline": {
-      "active": 16,
+      "ready_for_record": 16,
       "merged": 1
     },
-    "candidate_types": {},
+    "candidate_types": {
+      "water spirit / deity tradition / visual and ritual culture": 1,
+      "sea-being tradition / animal-origin narrative / oral tradition": 1,
+      "ancestral being / creation narrative / water-and-Country tradition": 1,
+      "moon-goddess legend / immortality narrative / visual tradition": 1,
+      "historical ritual practice / votive offering tradition / colonial-contact legend": 1,
+      "oral-literary epic / folk-poetry compilation / mythic narrative tradition": 1,
+      "deity / volcano tradition": 1,
+      "sacred place / purification practice / historical ritual tradition": 1,
+      "supernatural being / death-omen folklore / oral tradition": 1,
+      "solar deity / cave narrative / ritual-symbolic tradition": 1,
+      "oral heroic epic / historical-memory tradition / performed folklore": 1,
+      "culture hero / trickster": 1,
+      "creation narrative / heroic cycle / transmitted sacred text": 1,
+      "oral narrative chant / ritual-performance tradition / ancestral-hero folklore": 1,
+      "oral heroic epic / mythic narrative cycle / performed folklore": 1,
+      "goddess battle narrative / demon-slaying motif / ritual-iconographic tradition": 1
+    },
     "claim_epistemic": {
       "supported_as_textual_attestation": 6,
       "supported": 2
@@ -704,36 +374,201 @@
       ],
       "research_queue": [
         {
-          "id": "PIPE-active",
-          "name": "16 candidate(s)",
-          "status": "active",
-          "region": "multi-region",
-          "candidate_type": "aggregate pipeline",
-          "source_count": 0,
-          "authorities": [],
-          "discovered_at": "2026-09-08T04:18:00Z"
+          "id": "CAND-COL-MUISCA-EL-DORADO-GUATAVITA-000001",
+          "name": "Muisca Guatavita investiture and El Dorado tradition",
+          "status": "ready_for_record",
+          "region": "South America / Colombia / Muisca highlands",
+          "candidate_type": "historical ritual practice / votive offering tradition / colonial-contact legend",
+          "source_count": 3,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T18:40:49Z"
         },
         {
-          "id": "PIPE-merged",
-          "name": "1 candidate(s)",
-          "status": "merged",
-          "region": "multi-region",
-          "candidate_type": "aggregate pipeline",
-          "source_count": 0,
-          "authorities": [],
-          "discovered_at": "2026-09-08T04:18:00Z"
+          "id": "CAND-PHL-HUDHUD-IFUGAO-000001",
+          "name": "Hudhud chants of the Ifugao",
+          "status": "ready_for_record",
+          "region": "Southeast Asia / Philippines / Ifugao",
+          "candidate_type": "oral narrative chant / ritual-performance tradition / ancestral-hero folklore",
+          "source_count": 3,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T17:47:00Z"
+        },
+        {
+          "id": "CAND-SAKHA-OLONKHO-000001",
+          "name": "Olonkho, Sakha (Yakut) heroic epos",
+          "status": "ready_for_record",
+          "region": "North Asia / Sakha Republic (Yakutia)",
+          "candidate_type": "oral heroic epic / mythic narrative cycle / performed folklore",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T17:46:00Z"
+        },
+        {
+          "id": "CAND-KGZ-MANAS-TRILOGY-000001",
+          "name": "Kyrgyz Epic Trilogy: Manas, Semetey, Seytek",
+          "status": "ready_for_record",
+          "region": "Central Asia / Kyrgyzstan",
+          "candidate_type": "oral heroic epic / historical-memory tradition / performed folklore",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T17:45:00Z"
+        },
+        {
+          "id": "CAND-FIN-KALEVALA-000001",
+          "name": "Kalevala",
+          "status": "ready_for_record",
+          "region": "Europe / Finland and Karelia",
+          "candidate_type": "oral-literary epic / folk-poetry compilation / mythic narrative tradition",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T16:40:00Z"
+        },
+        {
+          "id": "CAND-ARCTIC-SEDNA-000001",
+          "name": "Sedna / Talilayuk / Nuliajuk sea-woman traditions",
+          "status": "ready_for_record",
+          "region": "Arctic / Inuit regions",
+          "candidate_type": "sea-being tradition / animal-origin narrative / oral tradition",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T15:41:39Z"
+        },
+        {
+          "id": "CAND-AUS-NGATYI-RAINBOW-SERPENT-000001",
+          "name": "Ngatyi / Rainbow Serpent traditions",
+          "status": "ready_for_record",
+          "region": "Oceania / Australia / Indigenous Australia",
+          "candidate_type": "ancestral being / creation narrative / water-and-Country tradition",
+          "source_count": 3,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T15:41:39Z"
+        },
+        {
+          "id": "CAND-IRL-BEAN-SI-000001",
+          "name": "Bean Sí / Banshee traditions",
+          "status": "ready_for_record",
+          "region": "Europe / Ireland",
+          "candidate_type": "supernatural being / death-omen folklore / oral tradition",
+          "source_count": 4,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T15:41:39Z"
+        },
+        {
+          "id": "CAND-CHN-CHANGE-000001",
+          "name": "Chang'e and the Moon",
+          "status": "ready_for_record",
+          "region": "East Asia / China",
+          "candidate_type": "moon-goddess legend / immortality narrative / visual tradition",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T14:39:24Z"
+        },
+        {
+          "id": "CAND-SAS-DURGA-MAHISHA-000001",
+          "name": "Durga Mahishasuramardini",
+          "status": "ready_for_record",
+          "region": "South Asia / India",
+          "candidate_type": "goddess battle narrative / demon-slaying motif / ritual-iconographic tradition",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T14:39:24Z"
+        },
+        {
+          "id": "CAND-AFR-MAMI-WATA-000001",
+          "name": "Mami Wata water-spirit traditions",
+          "status": "ready_for_record",
+          "region": "Africa / West and Central Africa / African Atlantic",
+          "candidate_type": "water spirit / deity tradition / visual and ritual culture",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T13:45:20Z"
+        },
+        {
+          "id": "CAND-JPN-AMATERASU-000001",
+          "name": "Amaterasu and the Heavenly Rock Cave narrative",
+          "status": "ready_for_record",
+          "region": "East Asia / Japan",
+          "candidate_type": "solar deity / cave narrative / ritual-symbolic tradition",
+          "source_count": 3,
+          "authorities": [
+            "academic",
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T13:45:20Z"
+        },
+        {
+          "id": "CAND-MAYA-POPOL-VUH-000001",
+          "name": "Popol Vuh K'iche' Maya narrative tradition",
+          "status": "ready_for_record",
+          "region": "Mesoamerica / Maya highlands",
+          "candidate_type": "creation narrative / heroic cycle / transmitted sacred text",
+          "source_count": 2,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T13:45:20Z"
+        },
+        {
+          "id": "CAND-HAW-PELE-000001",
+          "name": "Pelehonuamea (Pele)",
+          "status": "ready_for_record",
+          "region": "Polynesia / Hawaiʻi",
+          "candidate_type": "deity / volcano tradition",
+          "source_count": 3,
+          "authorities": [
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T12:45:45Z"
+        },
+        {
+          "id": "CAND-IDN-TIRTA-EMPUL-000001",
+          "name": "Tirta Empul sacred spring tradition",
+          "status": "ready_for_record",
+          "region": "Southeast Asia / Bali",
+          "candidate_type": "sacred place / purification practice / historical ritual tradition",
+          "source_count": 3,
+          "authorities": [
+            "academic",
+            "institutional"
+          ],
+          "discovered_at": "2026-09-07T12:45:45Z"
+        },
+        {
+          "id": "CAND-MAO-MAUI-000001",
+          "name": "Māui",
+          "status": "ready_for_record",
+          "region": "Polynesia / Aotearoa New Zealand",
+          "candidate_type": "culture hero / trickster",
+          "source_count": 3,
+          "authorities": [
+            "reference"
+          ],
+          "discovered_at": "2026-09-07T12:45:45Z"
         }
       ],
       "coverage_points": [
-        {
-          "id": "MYTH-MES-INANA-DESCENT-000001",
-          "label": "Inana's Descent to the Netherworld",
-          "kind": "canonical",
-          "region": "Mesopotamia / Sumer",
-          "lat": 32.5,
-          "lon": 44,
-          "estimated": true
-        },
         {
           "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
           "label": "Temple Destruction Prediction in Mark 13:2",
@@ -744,242 +579,527 @@
           "estimated": true
         },
         {
-          "id": "REGION-Polynesia / Hawaiʻi",
-          "label": "Polynesia / Hawaiʻi",
-          "kind": "candidate",
-          "region": "Polynesia / Hawaiʻi",
-          "lat": 20.8,
-          "lon": -156.3,
-          "estimated": true,
-          "status": "coverage"
+          "id": "MYTH-MES-INANA-DESCENT-000001",
+          "label": "Inana's Descent to the Netherworld",
+          "kind": "canonical",
+          "region": "Mesopotamia / Sumer",
+          "lat": 32.5,
+          "lon": 44,
+          "estimated": true
         },
         {
-          "id": "REGION-Polynesia / Aotearoa New Zealand",
-          "label": "Polynesia / Aotearoa New Zealand",
-          "kind": "candidate",
-          "region": "Polynesia / Aotearoa New Zealand",
-          "lat": -41,
-          "lon": 174,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Southeast Asia / Bali",
-          "label": "Southeast Asia / Bali",
-          "kind": "candidate",
-          "region": "Southeast Asia / Bali",
-          "lat": -8.4,
-          "lon": 115.2,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Africa / West and Central Africa / African Atlantic",
-          "label": "Africa / West and Central Africa / African Atlantic",
+          "id": "CAND-AFR-MAMI-WATA-000001",
+          "label": "Mami Wata water-spirit traditions",
           "kind": "candidate",
           "region": "Africa / West and Central Africa / African Atlantic",
           "lat": 5,
           "lon": 10,
           "estimated": true,
-          "status": "coverage"
+          "status": "ready_for_record"
         },
         {
-          "id": "REGION-East Asia / Japan",
-          "label": "East Asia / Japan",
-          "kind": "candidate",
-          "region": "East Asia / Japan",
-          "lat": 36,
-          "lon": 138,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Mesoamerica / Maya highlands",
-          "label": "Mesoamerica / Maya highlands",
-          "kind": "candidate",
-          "region": "Mesoamerica / Maya highlands",
-          "lat": 15.2,
-          "lon": -91,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Middle East / Mesopotamia / Sumer",
-          "label": "Middle East / Mesopotamia / Sumer",
-          "kind": "candidate",
-          "region": "Middle East / Mesopotamia / Sumer",
-          "lat": 32.5,
-          "lon": 44,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-East Asia / China",
-          "label": "East Asia / China",
-          "kind": "candidate",
-          "region": "East Asia / China",
-          "lat": 35,
-          "lon": 103,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-South Asia / India",
-          "label": "South Asia / India",
-          "kind": "candidate",
-          "region": "South Asia / India",
-          "lat": 22,
-          "lon": 79,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Oceania / Australia / Indigenous Australia",
-          "label": "Oceania / Australia / Indigenous Australia",
-          "kind": "candidate",
-          "region": "Oceania / Australia / Indigenous Australia",
-          "lat": -25,
-          "lon": 134,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Arctic / Inuit regions",
-          "label": "Arctic / Inuit regions",
+          "id": "CAND-ARCTIC-SEDNA-000001",
+          "label": "Sedna / Talilayuk / Nuliajuk sea-woman traditions",
           "kind": "candidate",
           "region": "Arctic / Inuit regions",
           "lat": 67,
           "lon": -100,
           "estimated": true,
-          "status": "coverage"
+          "status": "ready_for_record"
         },
         {
-          "id": "REGION-Europe / Ireland",
-          "label": "Europe / Ireland",
+          "id": "CAND-AUS-NGATYI-RAINBOW-SERPENT-000001",
+          "label": "Ngatyi / Rainbow Serpent traditions",
           "kind": "candidate",
-          "region": "Europe / Ireland",
-          "lat": 53,
-          "lon": -8,
+          "region": "Oceania / Australia / Indigenous Australia",
+          "lat": -25,
+          "lon": 134,
           "estimated": true,
-          "status": "coverage"
+          "status": "ready_for_record"
         },
         {
-          "id": "REGION-Europe / Finland and Karelia",
-          "label": "Europe / Finland and Karelia",
+          "id": "CAND-CHN-CHANGE-000001",
+          "label": "Chang'e and the Moon",
           "kind": "candidate",
-          "region": "Europe / Finland and Karelia",
-          "lat": 63,
-          "lon": 30,
+          "region": "East Asia / China",
+          "lat": 35,
+          "lon": 103,
           "estimated": true,
-          "status": "coverage"
+          "status": "ready_for_record"
         },
         {
-          "id": "REGION-Central Asia / Kyrgyzstan",
-          "label": "Central Asia / Kyrgyzstan",
-          "kind": "candidate",
-          "region": "Central Asia / Kyrgyzstan",
-          "lat": 41,
-          "lon": 75,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-North Asia / Sakha Republic (Yakutia)",
-          "label": "North Asia / Sakha Republic (Yakutia)",
-          "kind": "candidate",
-          "region": "North Asia / Sakha Republic (Yakutia)",
-          "lat": 66,
-          "lon": 129,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-Southeast Asia / Philippines / Ifugao",
-          "label": "Southeast Asia / Philippines / Ifugao",
-          "kind": "candidate",
-          "region": "Southeast Asia / Philippines / Ifugao",
-          "lat": 16.8,
-          "lon": 121,
-          "estimated": true,
-          "status": "coverage"
-        },
-        {
-          "id": "REGION-South America / Colombia / Muisca highlands",
-          "label": "South America / Colombia / Muisca highlands",
+          "id": "CAND-COL-MUISCA-EL-DORADO-GUATAVITA-000001",
+          "label": "Muisca Guatavita investiture and El Dorado tradition",
           "kind": "candidate",
           "region": "South America / Colombia / Muisca highlands",
           "lat": 4.7,
           "lon": -74.1,
           "estimated": true,
-          "status": "coverage"
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-FIN-KALEVALA-000001",
+          "label": "Kalevala",
+          "kind": "candidate",
+          "region": "Europe / Finland and Karelia",
+          "lat": 63,
+          "lon": 30,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-HAW-PELE-000001",
+          "label": "Pelehonuamea (Pele)",
+          "kind": "candidate",
+          "region": "Polynesia / Hawaiʻi",
+          "lat": 20.8,
+          "lon": -156.3,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-IDN-TIRTA-EMPUL-000001",
+          "label": "Tirta Empul sacred spring tradition",
+          "kind": "candidate",
+          "region": "Southeast Asia / Bali",
+          "lat": -8.4,
+          "lon": 115.2,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-IRL-BEAN-SI-000001",
+          "label": "Bean Sí / Banshee traditions",
+          "kind": "candidate",
+          "region": "Europe / Ireland",
+          "lat": 53,
+          "lon": -8,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-JPN-AMATERASU-000001",
+          "label": "Amaterasu and the Heavenly Rock Cave narrative",
+          "kind": "candidate",
+          "region": "East Asia / Japan",
+          "lat": 36,
+          "lon": 138,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-KGZ-MANAS-TRILOGY-000001",
+          "label": "Kyrgyz Epic Trilogy: Manas, Semetey, Seytek",
+          "kind": "candidate",
+          "region": "Central Asia / Kyrgyzstan",
+          "lat": 41,
+          "lon": 75,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-MAO-MAUI-000001",
+          "label": "Māui",
+          "kind": "candidate",
+          "region": "Polynesia / Aotearoa New Zealand",
+          "lat": -41,
+          "lon": 174,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-MAYA-POPOL-VUH-000001",
+          "label": "Popol Vuh K'iche' Maya narrative tradition",
+          "kind": "candidate",
+          "region": "Mesoamerica / Maya highlands",
+          "lat": 15.2,
+          "lon": -91,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-PHL-HUDHUD-IFUGAO-000001",
+          "label": "Hudhud chants of the Ifugao",
+          "kind": "candidate",
+          "region": "Southeast Asia / Philippines / Ifugao",
+          "lat": 16.8,
+          "lon": 121,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-SAKHA-OLONKHO-000001",
+          "label": "Olonkho, Sakha (Yakut) heroic epos",
+          "kind": "candidate",
+          "region": "North Asia / Sakha Republic (Yakutia)",
+          "lat": 66,
+          "lon": 129,
+          "estimated": true,
+          "status": "ready_for_record"
+        },
+        {
+          "id": "CAND-SAS-DURGA-MAHISHA-000001",
+          "label": "Durga Mahishasuramardini",
+          "kind": "candidate",
+          "region": "South Asia / India",
+          "lat": 22,
+          "lon": 79,
+          "estimated": true,
+          "status": "ready_for_record"
         }
       ],
       "freshness_events": [
-        {
-          "type": "corpus_index",
-          "id": "corpus-index.v0.5",
-          "label": "Research Observatory snapshot",
-          "date": "2026-09-08T04:18:00Z",
-          "age_days": 0
-        },
-        {
-          "type": "canonical_record",
-          "id": "MYTH-MES-INANA-DESCENT-000001",
-          "label": "Inana's Descent to the Netherworld",
-          "date": "2026-09-07T21:28:21Z",
-          "age_days": 1
-        },
         {
           "type": "canonical_record",
           "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
           "label": "Temple Destruction Prediction in Mark 13:2",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 1
+          "age_days": 106
+        },
+        {
+          "type": "research_run",
+          "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+          "label": "Temple Destruction Prediction in Mark 13:2",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+          "label": "The Date of the Markan Gospel",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-MET-JERUSALEM-70",
+          "label": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+          "label": "RGBL SBLGNT v1.2 — Mark 13:2",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-RGBL-WEB-MARK-13-2",
+          "label": "RGBL World English Bible Classic 2020 — Mark 13:2",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-JERUSALEM-MARK13-001",
+          "label": "contains_prediction",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-JERUSALEM-MARK13-002",
+          "label": "is_associated_with_historical_event",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-JERUSALEM-MARK13-003",
+          "label": "composition_date_relative_to_70_CE",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-JERUSALEM-MARK13-001",
+          "label": "RGBL's canonical SBLGNT record preserves Mark 13:2 in Greek and targets the exact passage ID.",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-JERUSALEM-MARK13-002",
+          "label": "RGBL's World English Bible Classic 2020 expression independently exposes the same verse reference in English.",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-JERUSALEM-MARK13-003",
+          "label": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-JERUSALEM-MARK13-004",
+          "label": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
+          "date": "2026-09-07T21:28:21Z",
+          "age_days": 106
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-COL-MUISCA-EL-DORADO-GUATAVITA-000001",
+          "label": "Muisca Guatavita investiture and El Dorado tradition",
+          "date": "2026-09-07T18:40:49Z",
+          "age_days": 106
+        },
+        {
+          "type": "canonical_record",
+          "id": "MYTH-MES-INANA-DESCENT-000001",
+          "label": "Inana's Descent to the Netherworld",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "research_run",
+          "id": "MYTH-MES-INANA-DESCENT-000001",
+          "label": "Inana's Descent to the Netherworld",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-CDLI-P275004",
+          "label": "CDLI P275004 — literary tablet witness to Inanna's Descent",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-ETCSL-INANA-DESCENT",
+          "label": "Inana's descent to the nether world: translation",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "source",
+          "id": "SOURCE-ORACC-INANA-ISHTAR",
+          "label": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-MES-INANA-001",
+          "label": "descends_to",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-MES-INANA-002",
+          "label": "passes_through",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-MES-INANA-003",
+          "label": "is_judged_and_turned_into",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-MES-INANA-004",
+          "label": "is_restored_by",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "claim",
+          "id": "CLAIM-MES-INANA-005",
+          "label": "must_provide",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-001",
+          "label": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-002",
+          "label": "Ereškigala orders seven gates controlled separately; the text then narrates removal of Inana's regalia gate by gate.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-003",
+          "label": "The Anuna render judgment against Inana; the composition says she is turned into a corpse and hung on a hook.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-004",
+          "label": "Enki creates two agents, gives life-giving plant/water, and the narrative states that Inana rises after they are applied.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-005",
+          "label": "The Anuna state that if Inana is to ascend from the underworld she must provide a substitute.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "evidence",
+          "id": "EVIDENCE-MES-INANA-006",
+          "label": "CDLI catalogues a Sumerian clay literary tablet from Nippur, dated Old Babylonian (ca. 1900–1600 BCE), as a witness to ETCSL 1.04.01 Inanna's Descent.",
+          "date": "2026-09-07T18:26:10Z",
+          "age_days": 106
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-PHL-HUDHUD-IFUGAO-000001",
+          "label": "Hudhud chants of the Ifugao",
+          "date": "2026-09-07T17:47:00Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-SAKHA-OLONKHO-000001",
+          "label": "Olonkho, Sakha (Yakut) heroic epos",
+          "date": "2026-09-07T17:46:00Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-KGZ-MANAS-TRILOGY-000001",
+          "label": "Kyrgyz Epic Trilogy: Manas, Semetey, Seytek",
+          "date": "2026-09-07T17:45:00Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-FIN-KALEVALA-000001",
+          "label": "Kalevala",
+          "date": "2026-09-07T16:40:00Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-ARCTIC-SEDNA-000001",
+          "label": "Sedna / Talilayuk / Nuliajuk sea-woman traditions",
+          "date": "2026-09-07T15:41:39Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-AUS-NGATYI-RAINBOW-SERPENT-000001",
+          "label": "Ngatyi / Rainbow Serpent traditions",
+          "date": "2026-09-07T15:41:39Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-IRL-BEAN-SI-000001",
+          "label": "Bean Sí / Banshee traditions",
+          "date": "2026-09-07T15:41:39Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-CHN-CHANGE-000001",
+          "label": "Chang'e and the Moon",
+          "date": "2026-09-07T14:39:24Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-MES-INANNA-DESCENT-000001",
+          "label": "Inana's Descent to the Netherworld",
+          "date": "2026-09-07T14:39:24Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-SAS-DURGA-MAHISHA-000001",
+          "label": "Durga Mahishasuramardini",
+          "date": "2026-09-07T14:39:24Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-AFR-MAMI-WATA-000001",
+          "label": "Mami Wata water-spirit traditions",
+          "date": "2026-09-07T13:45:20Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-JPN-AMATERASU-000001",
+          "label": "Amaterasu and the Heavenly Rock Cave narrative",
+          "date": "2026-09-07T13:45:20Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-MAYA-POPOL-VUH-000001",
+          "label": "Popol Vuh K'iche' Maya narrative tradition",
+          "date": "2026-09-07T13:45:20Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-HAW-PELE-000001",
+          "label": "Pelehonuamea (Pele)",
+          "date": "2026-09-07T12:45:45Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-IDN-TIRTA-EMPUL-000001",
+          "label": "Tirta Empul sacred spring tradition",
+          "date": "2026-09-07T12:45:45Z",
+          "age_days": 107
+        },
+        {
+          "type": "candidate",
+          "id": "CAND-MAO-MAUI-000001",
+          "label": "Māui",
+          "date": "2026-09-07T12:45:45Z",
+          "age_days": 107
         }
       ],
       "research_velocity": [
         {
           "date": "2026-09-07",
-          "total": 36,
+          "total": 46,
           "types": {
-            "candidate": 16,
             "canonical_record": 2,
+            "research_run": 2,
+            "source": 7,
             "claim": 8,
-            "evidence": 10
-          }
-        },
-        {
-          "date": "2026-09-08",
-          "total": 1,
-          "types": {
-            "observatory_release": 1
+            "evidence": 10,
+            "candidate": 17
           }
         }
       ],
       "cross_repo_refs": [
-        {
-          "ref": "mftl:MYTH-MES-INANA-DESCENT-000001",
-          "domain": "mftl",
-          "source_record_id": "MYTH-MES-INANA-DESCENT-000001"
-        },
         {
           "ref": "legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70",
           "domain": "legend",
           "source_record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001"
         },
         {
-          "ref": "rgbl:mw:content:sblgnt:v1-2:mark:13:2",
+          "ref": "rgbl:mw:passage:sblgnt:v1-2:mark:13:2",
           "domain": "rgbl",
           "source_record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001"
         },
         {
-          "ref": "rgbl:mw:content:web-classic:2020:mar:13:2",
+          "ref": "rgbl:mw:passage:web-classic:2020:mar:13:2",
           "domain": "rgbl",
-          "source_record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001"
-        },
-        {
-          "ref": "mftl:MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
-          "domain": "mftl",
           "source_record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001"
         }
       ],
@@ -1006,5 +1126,517 @@
         "95–100": 7
       }
     }
-  }
+  },
+  "records": [
+    {
+      "id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:MYTH-MES-INANA-DESCENT-000001",
+      "title": "Inana's Descent to the Netherworld",
+      "family": "F01",
+      "record_type": "underworld_narrative",
+      "region": "Mesopotamia / Sumer",
+      "status": "reviewed",
+      "confidence": 0.97,
+      "detail": {
+        "summary": "A Sumerian literary composition in which Inana descends to the underworld, passes through seven gates while regalia are removed, is judged and killed within the narrative, is restored through Enki's intervention, and must provide a substitute in order to ascend.",
+        "long_description": "This canonical record describes what the Sumerian textual tradition says. ETCSL provides the scholarly composite text and translation, while CDLI P275004 supplies an Old Babylonian physical manuscript witness from Nippur. The record intentionally separates textual/historical attestation from empirical verification of supernatural events, and it does not collapse the Sumerian composition into the related Akkadian Ištar descent tradition.",
+        "tradition": "Sumerian literary and religious tradition",
+        "earliest_attestation": "ca. 1900–1600 BCE",
+        "entities": [
+          {
+            "id": "ENTITY-MES-INANA",
+            "name": "Inana",
+            "entity_type": "deity",
+            "roles": [
+              "central figure",
+              "descender"
+            ]
+          },
+          {
+            "id": "ENTITY-MES-ERESKIGALA",
+            "name": "Ereškigala",
+            "entity_type": "deity",
+            "roles": [
+              "underworld ruler",
+              "sister of Inana in the narrative"
+            ]
+          },
+          {
+            "id": "ENTITY-MES-NETI",
+            "name": "Neti",
+            "entity_type": "underworld_gatekeeper",
+            "roles": [
+              "chief doorman"
+            ]
+          },
+          {
+            "id": "ENTITY-MES-NINCUBURA",
+            "name": "Ninšubur",
+            "entity_type": "deity_or_divine_attendant",
+            "roles": [
+              "minister",
+              "escort",
+              "petitioner"
+            ]
+          },
+          {
+            "id": "ENTITY-MES-DUMUZID",
+            "name": "Dumuzid",
+            "entity_type": "deity",
+            "roles": [
+              "husband of Inana",
+              "later substitute figure"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "id": "CLAIM-MES-INANA-001",
+            "subject": "ENTITY-MES-INANA",
+            "predicate": "descends_to",
+            "object": "underworld",
+            "claim_type": "supernatural_narrative",
+            "source_basis": [
+              "SOURCE-ETCSL-INANA-DESCENT",
+              "SOURCE-CDLI-P275004"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-MES-INANA-001",
+              "EVIDENCE-MES-INANA-006"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "Confidence concerns the claim's presence in the Sumerian textual tradition, not empirical verification of an underworld journey."
+          },
+          {
+            "id": "CLAIM-MES-INANA-002",
+            "subject": "ENTITY-MES-INANA",
+            "predicate": "passes_through",
+            "object": "seven gates where regalia are removed",
+            "claim_type": "textual_attestation",
+            "source_basis": [
+              "SOURCE-ETCSL-INANA-DESCENT"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-MES-INANA-002"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "ETCSL lines 114–163 describe the seven-gate sequence and successive removal of regalia."
+          },
+          {
+            "id": "CLAIM-MES-INANA-003",
+            "subject": "ENTITY-MES-INANA",
+            "predicate": "is_judged_and_turned_into",
+            "object": "a corpse hung on a hook",
+            "claim_type": "supernatural_narrative",
+            "source_basis": [
+              "SOURCE-ETCSL-INANA-DESCENT"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-MES-INANA-003"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "This is a narrative claim attested in the text, not a historical-event assertion."
+          },
+          {
+            "id": "CLAIM-MES-INANA-004",
+            "subject": "ENTITY-MES-INANA",
+            "predicate": "is_restored_by",
+            "object": "life-giving plant and life-giving water used by Enki's created agents",
+            "claim_type": "supernatural_narrative",
+            "source_basis": [
+              "SOURCE-ETCSL-INANA-DESCENT"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-MES-INANA-004"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "ETCSL lines 217–281 narrate Enki's intervention and Inana's restoration."
+          },
+          {
+            "id": "CLAIM-MES-INANA-005",
+            "subject": "ENTITY-MES-INANA",
+            "predicate": "must_provide",
+            "object": "a substitute in order to ascend from the underworld",
+            "claim_type": "supernatural_narrative",
+            "source_basis": [
+              "SOURCE-ETCSL-INANA-DESCENT"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-MES-INANA-005"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "ETCSL lines 282–289 state the substitute condition; later lines develop Dumuzid's role."
+          }
+        ],
+        "sources": [
+          {
+            "id": "SOURCE-ETCSL-INANA-DESCENT",
+            "title": "Inana's descent to the nether world: translation",
+            "source_type": "reference_work",
+            "primary_source": false,
+            "locator": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+            "author": "The Electronic Text Corpus of Sumerian Literature (ETCSL)",
+            "date": "2000-01-21",
+            "authority": "academic",
+            "reliability": {
+              "score": 0.98,
+              "notes": "University scholarly corpus providing composite text, translation, manuscript-variation markers, bibliography, and line-level navigation."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+                "accessed_at": "2026-09-07T18:26:10Z"
+              },
+              {
+                "type": "citation",
+                "value": "ETCSL composition 1.4.1",
+                "accessed_at": null
+              }
+            ]
+          },
+          {
+            "id": "SOURCE-CDLI-P275004",
+            "title": "CDLI P275004 — literary tablet witness to Inanna's Descent",
+            "source_type": "primary_text",
+            "primary_source": true,
+            "locator": "https://cdli.earth/artifacts/275004",
+            "author": null,
+            "date": "Old Babylonian (ca. 1900-1600 BCE)",
+            "authority": "primary",
+            "reliability": {
+              "score": 0.99,
+              "notes": "Artifact-level catalogue entry for a clay tablet excavated at Nippur; explicitly identified as a witness to ETCSL 1.04.01 Inanna's Descent."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://cdli.earth/artifacts/275004",
+                "accessed_at": "2026-09-07T18:26:10Z"
+              },
+              {
+                "type": "museum_id",
+                "value": "Penn Museum N 2986",
+                "accessed_at": null
+              },
+              {
+                "type": "catalog_id",
+                "value": "CDLI P275004",
+                "accessed_at": null
+              }
+            ]
+          },
+          {
+            "id": "SOURCE-ORACC-INANA-ISHTAR",
+            "title": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
+            "source_type": "reference_work",
+            "primary_source": false,
+            "locator": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+            "author": "Ancient Mesopotamian Gods and Goddesses project",
+            "date": null,
+            "authority": "academic",
+            "reliability": {
+              "score": 0.96,
+              "notes": "University-hosted specialist reference for deity identity, names, functions, and Mesopotamian context."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+                "accessed_at": "2026-09-07T18:26:10Z"
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "EVIDENCE-MES-INANA-001",
+            "target_id": "CLAIM-MES-INANA-001",
+            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "ETCSL 1.4.1, lines 1–5",
+            "summary": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
+            "analysis": "Direct textual attestation of the narrative proposition.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-MES-INANA-002",
+            "target_id": "CLAIM-MES-INANA-002",
+            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "ETCSL 1.4.1, lines 114–163",
+            "summary": "Ereškigala orders seven gates controlled separately; the text then narrates removal of Inana's regalia gate by gate.",
+            "analysis": "Direct textual support with manuscript-variation markers preserved by ETCSL.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-MES-INANA-003",
+            "target_id": "CLAIM-MES-INANA-003",
+            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "ETCSL 1.4.1, lines 164–172",
+            "summary": "The Anuna render judgment against Inana; the composition says she is turned into a corpse and hung on a hook.",
+            "analysis": "Direct textual support for a mythic narrative episode.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-MES-INANA-004",
+            "target_id": "CLAIM-MES-INANA-004",
+            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "ETCSL 1.4.1, lines 217–281",
+            "summary": "Enki creates two agents, gives life-giving plant/water, and the narrative states that Inana rises after they are applied.",
+            "analysis": "Direct textual support; does not imply empirical validation of supernatural restoration.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-MES-INANA-005",
+            "target_id": "CLAIM-MES-INANA-005",
+            "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "ETCSL 1.4.1, lines 282–289",
+            "summary": "The Anuna state that if Inana is to ascend from the underworld she must provide a substitute.",
+            "analysis": "Direct textual support for the substitute condition.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "title": "Temple Destruction Prediction in Mark 13:2",
+      "family": "F01",
+      "record_type": "prophecy_narrative",
+      "region": "Jerusalem / Roman Judaea narrative setting",
+      "status": "reviewed",
+      "confidence": 0.97,
+      "detail": {
+        "summary": "In Mark 13:2, Jesus is portrayed as telling a disciple that the Temple's great buildings will be thrown down so completely that no stone remains upon another. Later readers compare this wording with the Roman destruction of Jerusalem and the Second Temple in 70 CE. MFTL treats the wording as textual attestation and the text–event connection as an interpretive historical comparison; it does not infer supernatural fulfillment from the historical event alone.",
+        "long_description": "RGBL supplies the exact SBLGNT and World English Bible passage identities. LEGEND owns the independently evidenced 70 CE destruction event. SUPERHERO owns human witness/recorder intelligence such as Flavius Josephus. The dating of Mark relative to 70 CE remains a scholarly question, so this record intentionally separates the existence of a prediction narrative from claims about its historical timing, authorship, or supernatural fulfillment.",
+        "tradition": "Early Christian Gospel textual tradition",
+        "earliest_attestation": "commonly dated within ca. 65–75 CE scholarly range for Mark",
+        "entities": [],
+        "claims": [
+          {
+            "id": "CLAIM-JERUSALEM-MARK13-001",
+            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+            "predicate": "contains_prediction",
+            "object": "the Temple's great buildings will be thrown down so that no stone remains upon another",
+            "claim_type": "textual_attestation",
+            "source_basis": [
+              "SOURCE-RGBL-SBLGNT-MARK-13-2",
+              "SOURCE-RGBL-WEB-MARK-13-2"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-JERUSALEM-MARK13-001",
+              "EVIDENCE-JERUSALEM-MARK13-002"
+            ],
+            "epistemic_status": "supported_as_textual_attestation",
+            "confidence": 0.99,
+            "notes": "Confidence concerns what the Mark 13:2 textual tradition says, not the historical attribution or supernatural truth of the prediction."
+          },
+          {
+            "id": "CLAIM-JERUSALEM-MARK13-002",
+            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+            "predicate": "is_associated_with_historical_event",
+            "object": "legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70",
+            "claim_type": "historical_comparison",
+            "source_basis": [
+              "SOURCE-RGBL-SBLGNT-MARK-13-2",
+              "SOURCE-MET-JERUSALEM-70"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-JERUSALEM-MARK13-003"
+            ],
+            "epistemic_status": "supported",
+            "confidence": 0.95,
+            "notes": "This is a subject-matter/historical comparison. It does not by itself establish supernatural predictive fulfillment."
+          },
+          {
+            "id": "CLAIM-JERUSALEM-MARK13-003",
+            "subject": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+            "predicate": "composition_date_relative_to_70_CE",
+            "object": "scholarly dating is commonly placed around 65–75 CE, with debate over a pre- or post-destruction setting",
+            "claim_type": "chronology_claim",
+            "source_basis": [
+              "SOURCE-CAMBRIDGE-MARK-DATE"
+            ],
+            "evidence_ids": [
+              "EVIDENCE-JERUSALEM-MARK13-004"
+            ],
+            "epistemic_status": "supported",
+            "confidence": 0.9,
+            "notes": "The dating debate is material to claims that the text must be treated as an independently established pre-event prediction."
+          }
+        ],
+        "sources": [
+          {
+            "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+            "title": "RGBL SBLGNT v1.2 — Mark 13:2",
+            "source_type": "primary_text",
+            "primary_source": true,
+            "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+            "author": "SBLGNT / Rocksoul RGBL",
+            "date": "SBLGNT v1.2 corpus expression",
+            "authority": "primary",
+            "reliability": {
+              "score": 0.99,
+              "notes": "Exact source-preserving Greek passage identity already validated inside RGBL."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              },
+              {
+                "type": "other",
+                "value": "rgbl:mw:passage:sblgnt:v1-2:mark:13:2",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              }
+            ]
+          },
+          {
+            "id": "SOURCE-RGBL-WEB-MARK-13-2",
+            "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
+            "source_type": "primary_text",
+            "primary_source": true,
+            "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+            "author": "World English Bible / Rocksoul RGBL",
+            "date": "2020 stable edition",
+            "authority": "primary",
+            "reliability": {
+              "score": 0.98,
+              "notes": "Source-preserving English edition with provenance held by RGBL."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              },
+              {
+                "type": "other",
+                "value": "rgbl:mw:passage:web-classic:2020:mar:13:2",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              }
+            ]
+          },
+          {
+            "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+            "title": "The Date of the Markan Gospel",
+            "source_type": "academic_article",
+            "primary_source": false,
+            "locator": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+            "author": "S. G. F. Brandon",
+            "date": "1961",
+            "authority": "academic",
+            "reliability": {
+              "score": 0.93,
+              "notes": "Scholarly discussion of the dating problem; useful as context rather than a final universal date verdict."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              },
+              {
+                "type": "doi",
+                "value": "10.1017/S0028688500005336",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              }
+            ]
+          },
+          {
+            "id": "SOURCE-MET-JERUSALEM-70",
+            "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+            "source_type": "museum",
+            "primary_source": false,
+            "locator": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+            "author": "The Metropolitan Museum of Art",
+            "date": "2019",
+            "authority": "institutional",
+            "reliability": {
+              "score": 0.97,
+              "notes": "Museum scholarship summarizing the Roman siege, the 70 CE destruction of the Temple, and Josephus as a critical ancient source."
+            },
+            "locators": [
+              {
+                "type": "url",
+                "value": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+                "accessed_at": "2026-09-07T21:28:21Z"
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "EVIDENCE-JERUSALEM-MARK13-001",
+            "target_id": "CLAIM-JERUSALEM-MARK13-001",
+            "source_id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "rgbl:mw:content:sblgnt:v1-2:mark:13:2",
+            "summary": "RGBL's canonical SBLGNT record preserves Mark 13:2 in Greek and targets the exact passage ID.",
+            "analysis": "This establishes textual attestation of the prediction wording in the SBLGNT expression only.",
+            "confidence": 0.99,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-JERUSALEM-MARK13-002",
+            "target_id": "CLAIM-JERUSALEM-MARK13-001",
+            "source_id": "SOURCE-RGBL-WEB-MARK-13-2",
+            "stance": "supports",
+            "evidence_type": "textual",
+            "locator": "rgbl:mw:content:web-classic:2020:mar:13:2",
+            "summary": "RGBL's World English Bible Classic 2020 expression independently exposes the same verse reference in English.",
+            "analysis": "This is a translation/expression witness, not an additional historical witness to the event.",
+            "confidence": 0.98,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-JERUSALEM-MARK13-003",
+            "target_id": "CLAIM-JERUSALEM-MARK13-002",
+            "source_id": "SOURCE-MET-JERUSALEM-70",
+            "stance": "contextualizes",
+            "evidence_type": "historical",
+            "locator": "Judaea section discussing the 70 CE siege and Temple destruction",
+            "summary": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
+            "analysis": "The evidence supports a real historical event corresponding to the narrative's subject matter. It does not determine whether Mark 13:2 was composed before the event or whether the correspondence is supernatural fulfillment.",
+            "confidence": 0.97,
+            "status": "reviewed"
+          },
+          {
+            "id": "EVIDENCE-JERUSALEM-MARK13-004",
+            "target_id": "CLAIM-JERUSALEM-MARK13-003",
+            "source_id": "SOURCE-CAMBRIDGE-MARK-DATE",
+            "stance": "contextualizes",
+            "evidence_type": "historical",
+            "locator": "New Testament Studies 7(2), pp. 126–141",
+            "summary": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
+            "analysis": "This prevents the four-way integration from silently assuming a universally settled pre-70 composition date.",
+            "confidence": 0.93,
+            "status": "reviewed"
+          }
+        ]
+      }
+    }
+  ]
 }

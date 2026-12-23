@@ -1,0 +1,37 @@
+{
+  "data": {
+    "schema_version": "claim-challenge.v0.1",
+    "claim_id": "CLAIM-JERUSALEM-MARK13-002",
+    "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-002",
+    "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "current_epistemic_status": "supported",
+    "support": [
+      {
+        "id": "EVIDENCE-JERUSALEM-MARK13-003",
+        "target_id": "CLAIM-JERUSALEM-MARK13-002",
+        "source_id": "SOURCE-MET-JERUSALEM-70",
+        "stance": "contextualizes",
+        "evidence_type": "historical",
+        "locator": "Judaea section discussing the 70 CE siege and Temple destruction",
+        "summary": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
+        "analysis": "The evidence supports a real historical event corresponding to the narrative's subject matter. It does not determine whether Mark 13:2 was composed before the event or whether the correspondence is supernatural fulfillment.",
+        "confidence": 0.97,
+        "status": "reviewed",
+        "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+        "qualified_ref": "mftl:EVIDENCE-JERUSALEM-MARK13-003"
+      }
+    ],
+    "counterevidence": [],
+    "strongest_counterevidence": null,
+    "alternative_explanations": [
+      "correspondence without causation",
+      "post-event framing or redaction",
+      "shared historical context"
+    ],
+    "what_would_change_this": [
+      "Independent evidence showing that the compared event is materially different from the event described by the narrative.",
+      "Chronology or provenance evidence that makes the proposed correspondence substantially weaker."
+    ],
+    "guardrail": "Ketiadaan bukti pembanding bukan bukti kebenaran mutlak; telaah komparatif ini adalah sarana kajian berimbang (review aid, not a verdict)."
+  }
+}

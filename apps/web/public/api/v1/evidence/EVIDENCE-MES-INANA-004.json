@@ -1,0 +1,16 @@
+{
+  "data": {
+    "id": "EVIDENCE-MES-INANA-004",
+    "target_id": "CLAIM-MES-INANA-004",
+    "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+    "stance": "supports",
+    "evidence_type": "textual",
+    "locator": "ETCSL 1.4.1, lines 217–281",
+    "summary": "Enki creates two agents, gives life-giving plant/water, and the narrative states that Inana rises after they are applied.",
+    "analysis": "Direct textual support; does not imply empirical validation of supernatural restoration.",
+    "confidence": 0.99,
+    "status": "reviewed",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:EVIDENCE-MES-INANA-004"
+  }
+}

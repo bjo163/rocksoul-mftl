@@ -1,0 +1,37 @@
+{
+  "data": {
+    "schema_version": "claim-challenge.v0.1",
+    "claim_id": "CLAIM-JERUSALEM-MARK13-003",
+    "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-003",
+    "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "current_epistemic_status": "supported",
+    "support": [
+      {
+        "id": "EVIDENCE-JERUSALEM-MARK13-004",
+        "target_id": "CLAIM-JERUSALEM-MARK13-003",
+        "source_id": "SOURCE-CAMBRIDGE-MARK-DATE",
+        "stance": "contextualizes",
+        "evidence_type": "historical",
+        "locator": "New Testament Studies 7(2), pp. 126–141",
+        "summary": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
+        "analysis": "This prevents the four-way integration from silently assuming a universally settled pre-70 composition date.",
+        "confidence": 0.93,
+        "status": "reviewed",
+        "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+        "qualified_ref": "mftl:EVIDENCE-JERUSALEM-MARK13-004"
+      }
+    ],
+    "counterevidence": [],
+    "strongest_counterevidence": null,
+    "alternative_explanations": [
+      "earlier composition",
+      "later composition",
+      "multi-stage redaction/transmission"
+    ],
+    "what_would_change_this": [
+      "A securely dated manuscript or source that materially shifts the proposed composition window.",
+      "Stronger redaction or provenance evidence that changes the text-to-event chronology."
+    ],
+    "guardrail": "Ketiadaan bukti pembanding bukan bukti kebenaran mutlak; telaah komparatif ini adalah sarana kajian berimbang (review aid, not a verdict)."
+  }
+}

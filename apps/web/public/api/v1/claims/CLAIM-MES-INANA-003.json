@@ -1,0 +1,20 @@
+{
+  "data": {
+    "id": "CLAIM-MES-INANA-003",
+    "subject": "ENTITY-MES-INANA",
+    "predicate": "is_judged_and_turned_into",
+    "object": "a corpse hung on a hook",
+    "claim_type": "supernatural_narrative",
+    "source_basis": [
+      "SOURCE-ETCSL-INANA-DESCENT"
+    ],
+    "evidence_ids": [
+      "EVIDENCE-MES-INANA-003"
+    ],
+    "epistemic_status": "supported_as_textual_attestation",
+    "confidence": 0.99,
+    "notes": "This is a narrative claim attested in the text, not a historical-event assertion.",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-003"
+  }
+}

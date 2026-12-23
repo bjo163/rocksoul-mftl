@@ -1,0 +1,123 @@
+{
+  "data": [
+    {
+      "type": "record",
+      "id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:MYTH-MES-INANA-DESCENT-000001",
+      "title": "Inana's Descent to the Netherworld",
+      "text": "Inana's Descent to the Netherworld underworld_narrative Mesopotamia / Sumer Sumerian literary and religious tradition A Sumerian literary composition in which Inana descends to the underworld, passes through seven gates while regalia are removed, is judged and killed within the narrative, is restored through Enki's intervention, and must provide a substitute in order to ascend."
+    },
+    {
+      "type": "record",
+      "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "title": "Temple Destruction Prediction in Mark 13:2",
+      "text": "Temple Destruction Prediction in Mark 13:2 prophecy_narrative Jerusalem / Roman Judaea narrative setting Early Christian Gospel textual tradition In Mark 13:2, Jesus is portrayed as telling a disciple that the Temple's great buildings will be thrown down so completely that no stone remains upon another. Later readers compare this wording with the Roman destruction of Jerusalem and the Second Temple in 70 CE. MFTL treats the wording as textual attestation and the text–event connection as an interpretive historical comparison; it does not infer supernatural fulfillment from the historical event alone."
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-MES-INANA-001",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-001",
+      "title": "descends_to",
+      "text": "ENTITY-MES-INANA descends_to underworld supernatural_narrative supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-MES-INANA-002",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-002",
+      "title": "passes_through",
+      "text": "ENTITY-MES-INANA passes_through seven gates where regalia are removed textual_attestation supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-MES-INANA-003",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-003",
+      "title": "is_judged_and_turned_into",
+      "text": "ENTITY-MES-INANA is_judged_and_turned_into a corpse hung on a hook supernatural_narrative supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-MES-INANA-004",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-004",
+      "title": "is_restored_by",
+      "text": "ENTITY-MES-INANA is_restored_by life-giving plant and life-giving water used by Enki's created agents supernatural_narrative supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-MES-INANA-005",
+      "qualified_ref": "mftl:CLAIM-MES-INANA-005",
+      "title": "must_provide",
+      "text": "ENTITY-MES-INANA must_provide a substitute in order to ascend from the underworld supernatural_narrative supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-JERUSALEM-MARK13-001",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-001",
+      "title": "contains_prediction",
+      "text": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001 contains_prediction the Temple's great buildings will be thrown down so that no stone remains upon another textual_attestation supported_as_textual_attestation"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-JERUSALEM-MARK13-002",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-002",
+      "title": "is_associated_with_historical_event",
+      "text": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001 is_associated_with_historical_event legend:EVT-JERUSALEM-SECOND-TEMPLE-DESTRUCTION-70 historical_comparison supported"
+    },
+    {
+      "type": "claim",
+      "id": "CLAIM-JERUSALEM-MARK13-003",
+      "qualified_ref": "mftl:CLAIM-JERUSALEM-MARK13-003",
+      "title": "composition_date_relative_to_70_CE",
+      "text": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001 composition_date_relative_to_70_CE scholarly dating is commonly placed around 65–75 CE, with debate over a pre- or post-destruction setting chronology_claim supported"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-ETCSL-INANA-DESCENT",
+      "qualified_ref": "mftl:SOURCE-ETCSL-INANA-DESCENT",
+      "title": "Inana's descent to the nether world: translation",
+      "text": "Inana's descent to the nether world: translation reference_work The Electronic Text Corpus of Sumerian Literature (ETCSL)"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-CDLI-P275004",
+      "qualified_ref": "mftl:SOURCE-CDLI-P275004",
+      "title": "CDLI P275004 — literary tablet witness to Inanna's Descent",
+      "text": "CDLI P275004 — literary tablet witness to Inanna's Descent primary_text"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-ORACC-INANA-ISHTAR",
+      "qualified_ref": "mftl:SOURCE-ORACC-INANA-ISHTAR",
+      "title": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
+      "text": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess) reference_work Ancient Mesopotamian Gods and Goddesses project"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+      "qualified_ref": "mftl:SOURCE-RGBL-SBLGNT-MARK-13-2",
+      "title": "RGBL SBLGNT v1.2 — Mark 13:2",
+      "text": "RGBL SBLGNT v1.2 — Mark 13:2 primary_text SBLGNT / Rocksoul RGBL"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-RGBL-WEB-MARK-13-2",
+      "qualified_ref": "mftl:SOURCE-RGBL-WEB-MARK-13-2",
+      "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
+      "text": "RGBL World English Bible Classic 2020 — Mark 13:2 primary_text World English Bible / Rocksoul RGBL"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+      "qualified_ref": "mftl:SOURCE-CAMBRIDGE-MARK-DATE",
+      "title": "The Date of the Markan Gospel",
+      "text": "The Date of the Markan Gospel academic_article S. G. F. Brandon"
+    },
+    {
+      "type": "source",
+      "id": "SOURCE-MET-JERUSALEM-70",
+      "qualified_ref": "mftl:SOURCE-MET-JERUSALEM-70",
+      "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+      "text": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea museum The Metropolitan Museum of Art"
+    }
+  ]
+}

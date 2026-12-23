@@ -1,0 +1,195 @@
+{
+  "data": [
+    {
+      "id": "SOURCE-ETCSL-INANA-DESCENT",
+      "title": "Inana's descent to the nether world: translation",
+      "source_type": "reference_work",
+      "primary_source": false,
+      "locator": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+      "author": "The Electronic Text Corpus of Sumerian Literature (ETCSL)",
+      "date": "2000-01-21",
+      "authority": "academic",
+      "reliability": {
+        "score": 0.98,
+        "notes": "University scholarly corpus providing composite text, translation, manuscript-variation markers, bibliography, and line-level navigation."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://etcsl.orinst.ox.ac.uk/section1/tr141.htm",
+          "accessed_at": "2026-09-07T18:26:10Z"
+        },
+        {
+          "type": "citation",
+          "value": "ETCSL composition 1.4.1",
+          "accessed_at": null
+        }
+      ],
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:SOURCE-ETCSL-INANA-DESCENT"
+    },
+    {
+      "id": "SOURCE-CDLI-P275004",
+      "title": "CDLI P275004 — literary tablet witness to Inanna's Descent",
+      "source_type": "primary_text",
+      "primary_source": true,
+      "locator": "https://cdli.earth/artifacts/275004",
+      "author": null,
+      "date": "Old Babylonian (ca. 1900-1600 BCE)",
+      "authority": "primary",
+      "reliability": {
+        "score": 0.99,
+        "notes": "Artifact-level catalogue entry for a clay tablet excavated at Nippur; explicitly identified as a witness to ETCSL 1.04.01 Inanna's Descent."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://cdli.earth/artifacts/275004",
+          "accessed_at": "2026-09-07T18:26:10Z"
+        },
+        {
+          "type": "museum_id",
+          "value": "Penn Museum N 2986",
+          "accessed_at": null
+        },
+        {
+          "type": "catalog_id",
+          "value": "CDLI P275004",
+          "accessed_at": null
+        }
+      ],
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:SOURCE-CDLI-P275004"
+    },
+    {
+      "id": "SOURCE-ORACC-INANA-ISHTAR",
+      "title": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
+      "source_type": "reference_work",
+      "primary_source": false,
+      "locator": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+      "author": "Ancient Mesopotamian Gods and Goddesses project",
+      "date": null,
+      "authority": "academic",
+      "reliability": {
+        "score": 0.96,
+        "notes": "University-hosted specialist reference for deity identity, names, functions, and Mesopotamian context."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://oracc.museum.upenn.edu/amgg/listofdeities/inanaitar/",
+          "accessed_at": "2026-09-07T18:26:10Z"
+        }
+      ],
+      "record_id": "MYTH-MES-INANA-DESCENT-000001",
+      "qualified_ref": "mftl:SOURCE-ORACC-INANA-ISHTAR"
+    },
+    {
+      "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
+      "title": "RGBL SBLGNT v1.2 — Mark 13:2",
+      "source_type": "primary_text",
+      "primary_source": true,
+      "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+      "author": "SBLGNT / Rocksoul RGBL",
+      "date": "SBLGNT v1.2 corpus expression",
+      "authority": "primary",
+      "reliability": {
+        "score": 0.99,
+        "notes": "Exact source-preserving Greek passage identity already validated inside RGBL."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/sblgnt-v1-2/data/core/resources/sblgnt-v1-2.jsonl",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        },
+        {
+          "type": "other",
+          "value": "rgbl:mw:passage:sblgnt:v1-2:mark:13:2",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        }
+      ],
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:SOURCE-RGBL-SBLGNT-MARK-13-2"
+    },
+    {
+      "id": "SOURCE-RGBL-WEB-MARK-13-2",
+      "title": "RGBL World English Bible Classic 2020 — Mark 13:2",
+      "source_type": "primary_text",
+      "primary_source": true,
+      "locator": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+      "author": "World English Bible / Rocksoul RGBL",
+      "date": "2020 stable edition",
+      "authority": "primary",
+      "reliability": {
+        "score": 0.98,
+        "notes": "Source-preserving English edition with provenance held by RGBL."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://github.com/bjo163/rocksoul-rgbl/blob/main/datasets/web-classic-2020/data/core/resources/web-classic-2020.jsonl",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        },
+        {
+          "type": "other",
+          "value": "rgbl:mw:passage:web-classic:2020:mar:13:2",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        }
+      ],
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:SOURCE-RGBL-WEB-MARK-13-2"
+    },
+    {
+      "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+      "title": "The Date of the Markan Gospel",
+      "source_type": "academic_article",
+      "primary_source": false,
+      "locator": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+      "author": "S. G. F. Brandon",
+      "date": "1961",
+      "authority": "academic",
+      "reliability": {
+        "score": 0.93,
+        "notes": "Scholarly discussion of the dating problem; useful as context rather than a final universal date verdict."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        },
+        {
+          "type": "doi",
+          "value": "10.1017/S0028688500005336",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        }
+      ],
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:SOURCE-CAMBRIDGE-MARK-DATE"
+    },
+    {
+      "id": "SOURCE-MET-JERUSALEM-70",
+      "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+      "source_type": "museum",
+      "primary_source": false,
+      "locator": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+      "author": "The Metropolitan Museum of Art",
+      "date": "2019",
+      "authority": "institutional",
+      "reliability": {
+        "score": 0.97,
+        "notes": "Museum scholarship summarizing the Roman siege, the 70 CE destruction of the Temple, and Josephus as a critical ancient source."
+      },
+      "locators": [
+        {
+          "type": "url",
+          "value": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+          "accessed_at": "2026-09-07T21:28:21Z"
+        }
+      ],
+      "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+      "qualified_ref": "mftl:SOURCE-MET-JERUSALEM-70"
+    }
+  ]
+}

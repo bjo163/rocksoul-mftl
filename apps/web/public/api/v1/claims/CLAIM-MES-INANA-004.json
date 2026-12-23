@@ -1,0 +1,20 @@
+{
+  "data": {
+    "id": "CLAIM-MES-INANA-004",
+    "subject": "ENTITY-MES-INANA",
+    "predicate": "is_restored_by",
+    "object": "life-giving plant and life-giving water used by Enki's created agents",
+    "claim_type": "supernatural_narrative",
+    "source_basis": [
+      "SOURCE-ETCSL-INANA-DESCENT"
+    ],
+    "evidence_ids": [
+      "EVIDENCE-MES-INANA-004"
+    ],
+    "epistemic_status": "supported_as_textual_attestation",
+    "confidence": 0.99,
+    "notes": "ETCSL lines 217–281 narrate Enki's intervention and Inana's restoration.",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-004"
+  }
+}

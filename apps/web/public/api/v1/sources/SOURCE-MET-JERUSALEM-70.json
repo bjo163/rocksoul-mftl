@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "SOURCE-MET-JERUSALEM-70",
+    "title": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
+    "source_type": "museum",
+    "primary_source": false,
+    "locator": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+    "author": "The Metropolitan Museum of Art",
+    "date": "2019",
+    "authority": "institutional",
+    "reliability": {
+      "score": 0.97,
+      "notes": "Museum scholarship summarizing the Roman siege, the 70 CE destruction of the Temple, and Josephus as a critical ancient source."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf",
+        "accessed_at": "2026-09-07T21:28:21Z"
+      }
+    ],
+    "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "qualified_ref": "mftl:SOURCE-MET-JERUSALEM-70"
+  }
+}

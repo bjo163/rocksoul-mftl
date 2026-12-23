@@ -1,0 +1,16 @@
+{
+  "data": {
+    "id": "EVIDENCE-MES-INANA-005",
+    "target_id": "CLAIM-MES-INANA-005",
+    "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+    "stance": "supports",
+    "evidence_type": "textual",
+    "locator": "ETCSL 1.4.1, lines 282–289",
+    "summary": "The Anuna state that if Inana is to ascend from the underworld she must provide a substitute.",
+    "analysis": "Direct textual support for the substitute condition.",
+    "confidence": 0.99,
+    "status": "reviewed",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:EVIDENCE-MES-INANA-005"
+  }
+}

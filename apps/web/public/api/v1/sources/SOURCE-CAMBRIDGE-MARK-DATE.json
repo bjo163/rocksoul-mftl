@@ -1,0 +1,30 @@
+{
+  "data": {
+    "id": "SOURCE-CAMBRIDGE-MARK-DATE",
+    "title": "The Date of the Markan Gospel",
+    "source_type": "academic_article",
+    "primary_source": false,
+    "locator": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+    "author": "S. G. F. Brandon",
+    "date": "1961",
+    "authority": "academic",
+    "reliability": {
+      "score": 0.93,
+      "notes": "Scholarly discussion of the dating problem; useful as context rather than a final universal date verdict."
+    },
+    "locators": [
+      {
+        "type": "url",
+        "value": "https://www.cambridge.org/core/journals/new-testament-studies/article/abs/date-of-the-markan-gospel/B34650230D991C2B56A96866131DC994",
+        "accessed_at": "2026-09-07T21:28:21Z"
+      },
+      {
+        "type": "doi",
+        "value": "10.1017/S0028688500005336",
+        "accessed_at": "2026-09-07T21:28:21Z"
+      }
+    ],
+    "record_id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
+    "qualified_ref": "mftl:SOURCE-CAMBRIDGE-MARK-DATE"
+  }
+}

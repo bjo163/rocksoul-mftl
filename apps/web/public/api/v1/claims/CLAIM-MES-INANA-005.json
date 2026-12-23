@@ -1,0 +1,20 @@
+{
+  "data": {
+    "id": "CLAIM-MES-INANA-005",
+    "subject": "ENTITY-MES-INANA",
+    "predicate": "must_provide",
+    "object": "a substitute in order to ascend from the underworld",
+    "claim_type": "supernatural_narrative",
+    "source_basis": [
+      "SOURCE-ETCSL-INANA-DESCENT"
+    ],
+    "evidence_ids": [
+      "EVIDENCE-MES-INANA-005"
+    ],
+    "epistemic_status": "supported_as_textual_attestation",
+    "confidence": 0.99,
+    "notes": "ETCSL lines 282–289 state the substitute condition; later lines develop Dumuzid's role.",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-005"
+  }
+}

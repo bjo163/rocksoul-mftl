@@ -1,0 +1,37 @@
+{
+  "data": {
+    "schema_version": "claim-challenge.v0.1",
+    "claim_id": "CLAIM-MES-INANA-001",
+    "qualified_ref": "mftl:CLAIM-MES-INANA-001",
+    "record_id": "MYTH-MES-INANA-DESCENT-000001",
+    "current_epistemic_status": "supported_as_textual_attestation",
+    "support": [
+      {
+        "id": "EVIDENCE-MES-INANA-001",
+        "target_id": "CLAIM-MES-INANA-001",
+        "source_id": "SOURCE-ETCSL-INANA-DESCENT",
+        "stance": "supports",
+        "evidence_type": "textual",
+        "locator": "ETCSL 1.4.1, lines 1–5",
+        "summary": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
+        "analysis": "Direct textual attestation of the narrative proposition.",
+        "confidence": 0.99,
+        "status": "reviewed",
+        "record_id": "MYTH-MES-INANA-DESCENT-000001",
+        "qualified_ref": "mftl:EVIDENCE-MES-INANA-001"
+      }
+    ],
+    "counterevidence": [],
+    "strongest_counterevidence": null,
+    "alternative_explanations": [
+      "literary or ritual narrative",
+      "symbolic interpretation",
+      "not empirically testable from textual attestation alone"
+    ],
+    "what_would_change_this": [
+      "Independent evidence capable of testing the empirical proposition; textual attestation alone cannot establish occurrence.",
+      "Evidence that the cited wording or narrative reconstruction is materially mistranslated, interpolated, or misattributed."
+    ],
+    "guardrail": "Ketiadaan bukti pembanding bukan bukti kebenaran mutlak; telaah komparatif ini adalah sarana kajian berimbang (review aid, not a verdict)."
+  }
+}
