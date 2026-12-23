@@ -35,33 +35,51 @@ export interface MizanEvaluationResult {
 
 const AWS_API_BASE = (typeof window !== "undefined" && (window as unknown as { __AWS_API_BASE__?: string }).__AWS_API_BASE__) || "http://127.0.0.1:4000";
 
+function requestSignal(parentSignal: AbortSignal | undefined, timeoutMs: number) {
+  const controller = new AbortController();
+  const abortFromParent = () => controller.abort(parentSignal?.reason);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  if (parentSignal?.aborted) {
+    abortFromParent();
+  } else if (parentSignal) {
+    parentSignal.addEventListener("abort", abortFromParent, { once: true });
+  }
+
+  if (timeoutMs > 0) {
+    timer = setTimeout(() => controller.abort(new Error(`Request timeout after ${timeoutMs}ms`)), timeoutMs);
+  }
+
+  return {
+    signal: controller.signal,
+    cleanup() {
+      if (timer) clearTimeout(timer);
+      parentSignal?.removeEventListener("abort", abortFromParent);
+    },
+  };
+}
+
 export async function fetchAwsHealth(options: RequestOptions = {}): Promise<AwsHealthStatus> {
   const { signal, timeoutMs = 4000 } = options;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const request = requestSignal(signal, timeoutMs);
 
   try {
-    const res = await fetch(`${AWS_API_BASE}/api/v1/health`, {
-      signal: signal ?? controller.signal,
-    });
+    const res = await fetch(`${AWS_API_BASE}/api/v1/health`, { signal: request.signal });
     if (!res.ok) throw new ApiError(`Health check failed: ${res.status}`, res.status);
     return (await res.json()) as AwsHealthStatus;
   } catch {
     return { status: "offline", environment: "local-static-fallback" };
   } finally {
-    clearTimeout(timer);
+    request.cleanup();
   }
 }
 
 export async function fetchEngineCatalog(options: RequestOptions = {}): Promise<AwsEngineCatalog> {
   const { signal, timeoutMs = 4000 } = options;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const request = requestSignal(signal, timeoutMs);
 
   try {
-    const res = await fetch(`${AWS_API_BASE}/api/v1/engine/catalog`, {
-      signal: signal ?? controller.signal,
-    });
+    const res = await fetch(`${AWS_API_BASE}/api/v1/engine/catalog`, { signal: request.signal });
     if (!res.ok) throw new ApiError(`Catalog check failed: ${res.status}`, res.status);
     return (await res.json()) as AwsEngineCatalog;
   } catch {
@@ -85,7 +103,7 @@ export async function fetchEngineCatalog(options: RequestOptions = {}): Promise<
       ],
     };
   } finally {
-    clearTimeout(timer);
+    request.cleanup();
   }
 }
 
@@ -94,15 +112,14 @@ export async function evaluateMizan(
   options: RequestOptions = {}
 ): Promise<MizanEvaluationResult> {
   const { signal, timeoutMs = 6000 } = options;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const request = requestSignal(signal, timeoutMs);
 
   try {
     const res = await fetch(`${AWS_API_BASE}/api/v1/mizan`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
-      signal: signal ?? controller.signal,
+      signal: request.signal,
     });
     if (!res.ok) throw new ApiError(`Mizan API returned ${res.status}`, res.status);
     return (await res.json()) as MizanEvaluationResult;
@@ -113,7 +130,7 @@ export async function evaluateMizan(
       summary: `Layanan evaluasi AWS Mizan untuk ${input.claimId} sedang tidak terhubung; penilaian ditangguhkan tanpa skor sintetis.`,
     };
   } finally {
-    clearTimeout(timer);
+    request.cleanup();
   }
 }
 

@@ -22,6 +22,7 @@ export function useClaimChallenge(claimId: string | null): UseClaimChallengeResu
     }
 
     const controller = new AbortController();
+    setChallenge(null);
     setLoading(true);
     setError(null);
 

@@ -141,7 +141,7 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
 
       {challengeLoading ? (
         <div className="challenge-panel" role="status">
-          <div>
+          <div className="challenge-panel-status">
             <p className="mw-eyebrow">MEMUAT TELAAH KOMPARATIF…</p>
             <small>Mengambil parameter pembanding dan penjelasan alternatif untuk {selectedClaimId}.</small>
           </div>
@@ -150,7 +150,7 @@ export function EvidenceTrail({ record }: EvidenceTrailProps) {
 
       {!challengeLoading && challengeError ? (
         <div className="challenge-panel" role="status">
-          <div>
+          <div className="challenge-panel-status">
             <p className="mw-eyebrow">TELAAH KOMPARATIF BELUM TERSEDIA</p>
             <small>Data tantangan klaim untuk {selectedClaimId} belum dapat dimuat pada sesi ini.</small>
           </div>

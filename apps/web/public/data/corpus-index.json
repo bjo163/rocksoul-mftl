@@ -1,6 +1,6 @@
 {
   "schema_version": "corpus-index.v0.5",
-  "generated_at": "2026-12-23T18:21:57.870Z",
+  "generated_at": "2026-12-23T18:56:40.033Z",
   "counts": {
     "canonical_records": 2,
     "candidates": 16,
@@ -845,119 +845,119 @@
           "id": "CAND-COL-MUISCA-EL-DORADO-GUATAVITA-000001",
           "label": "Muisca Guatavita investiture and El Dorado tradition",
           "date": "2026-09-07T18:40:49Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "canonical_record",
           "id": "MYTH-MES-INANA-DESCENT-000001",
           "label": "Inana's Descent to the Netherworld",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "research_run",
           "id": "MYTH-MES-INANA-DESCENT-000001",
           "label": "Inana's Descent to the Netherworld",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "source",
           "id": "SOURCE-CDLI-P275004",
           "label": "CDLI P275004 — literary tablet witness to Inanna's Descent",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "source",
           "id": "SOURCE-ETCSL-INANA-DESCENT",
           "label": "Inana's descent to the nether world: translation",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "source",
           "id": "SOURCE-ORACC-INANA-ISHTAR",
           "label": "Ancient Mesopotamian Gods and Goddesses — Inana/Ištar (goddess)",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "claim",
           "id": "CLAIM-MES-INANA-001",
           "label": "descends_to",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "claim",
           "id": "CLAIM-MES-INANA-002",
           "label": "passes_through",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "claim",
           "id": "CLAIM-MES-INANA-003",
           "label": "is_judged_and_turned_into",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "claim",
           "id": "CLAIM-MES-INANA-004",
           "label": "is_restored_by",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "claim",
           "id": "CLAIM-MES-INANA-005",
           "label": "must_provide",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-001",
           "label": "The scholarly translation explicitly opens with Inana abandoning heaven and earth and descending to the underworld.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-002",
           "label": "Ereškigala orders seven gates controlled separately; the text then narrates removal of Inana's regalia gate by gate.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-003",
           "label": "The Anuna render judgment against Inana; the composition says she is turned into a corpse and hung on a hook.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-004",
           "label": "Enki creates two agents, gives life-giving plant/water, and the narrative states that Inana rises after they are applied.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-005",
           "label": "The Anuna state that if Inana is to ascend from the underworld she must provide a substitute.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-MES-INANA-006",
           "label": "CDLI catalogues a Sumerian clay literary tablet from Nippur, dated Old Babylonian (ca. 1900–1600 BCE), as a witness to ETCSL 1.04.01 Inanna's Descent.",
           "date": "2026-09-07T18:26:10Z",
-          "age_days": 106
+          "age_days": 107
         },
         {
           "type": "candidate",

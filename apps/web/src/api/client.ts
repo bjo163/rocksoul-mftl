@@ -43,6 +43,10 @@ async function requestJson<T>(url: string, options: RequestOptions = {}): Promis
     if (!response.ok) {
       throw new ApiError(`HTTP error ${response.status} fetching ${url}`, response.status, url);
     }
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("json")) {
+      throw new ApiError(`Unexpected content-type "${contentType || "unknown"}" fetching ${url}`, response.status, url);
+    }
     return (await response.json()) as T;
   } catch (err: unknown) {
     if (err instanceof ApiError) throw err;
@@ -61,7 +65,16 @@ export async function fetchCorpusIndex(options?: RequestOptions): Promise<Corpus
 
 export async function fetchClaimChallenge(claimId: string, options?: RequestOptions): Promise<ClaimChallenge> {
   const url = API_ENDPOINTS.CLAIM_CHALLENGE(claimId);
-  const payload = await requestJson<{ data?: ClaimChallenge } | ClaimChallenge>(url, options);
+  let payload: { data?: ClaimChallenge } | ClaimChallenge;
+  try {
+    payload = await requestJson<{ data?: ClaimChallenge } | ClaimChallenge>(url, options);
+  } catch (err: unknown) {
+    if (options?.signal?.aborted) throw err;
+    payload = await requestJson<{ data?: ClaimChallenge } | ClaimChallenge>(
+      API_ENDPOINTS.CLAIM_CHALLENGE_STATIC(claimId),
+      options
+    );
+  }
   if (payload && typeof payload === "object" && "data" in payload && payload.data) {
     return payload.data;
   }
