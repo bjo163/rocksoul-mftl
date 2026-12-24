@@ -1,0 +1,6 @@
+{
+  "name": "ui-translation",
+  "version": "1.0.0",
+  "depends": ["base"],
+  "description": "UI message terms per locale with an export bundle for reviewed code changes."
+}

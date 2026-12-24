@@ -1,33 +1,37 @@
 import http from "node:http";
+import { pathToFileURL } from "node:url";
 import { loadRegistry } from "./registry.mjs";
 import { createOrm, repoRoot } from "./orm.mjs";
 import { createSsoAuthenticator } from "./auth.mjs";
+import { createModelRoutes } from "./model/routes.mjs";
 import { AdminUser } from "./addons/base/entities.mjs";
 import { AdminServiceError } from "./addons/base/errors.mjs";
 
 const maxBodyBytes = Number(process.env.MFTL_ADMIN_MAX_BODY_BYTES || 1_048_576);
-const allowedOrigins = new Set(
-  String(process.env.MFTL_ADMIN_CORS_ORIGINS || "http://localhost:5173")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean)
-);
 
 function sendJson(response, status, body, corsHeaders = {}) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...corsHeaders });
   response.end(JSON.stringify(body));
 }
 
-function corsFor(request) {
-  const origin = request.headers.origin;
-  if (!origin) return {};
-  if (!allowedOrigins.has(origin)) throw new AdminServiceError(403, "origin_forbidden", "This origin is not allowed.");
-  return {
-    "access-control-allow-origin": origin,
-    "access-control-allow-credentials": "true",
-    "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "access-control-allow-headers": "content-type",
-    vary: "Origin",
+function buildCorsChecker(env) {
+  const allowedOrigins = new Set(
+    String(env.MFTL_ADMIN_CORS_ORIGINS || "http://localhost:5173")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  );
+  return function corsFor(request) {
+    const origin = request.headers.origin;
+    if (!origin) return {};
+    if (!allowedOrigins.has(origin)) throw new AdminServiceError(403, "origin_forbidden", "This origin is not allowed.");
+    return {
+      "access-control-allow-origin": origin,
+      "access-control-allow-credentials": "true",
+      "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
+      "access-control-allow-headers": "content-type",
+      vary: "Origin",
+    };
   };
 }
 
@@ -61,7 +65,7 @@ function matchRoute(pattern, pathname) {
   return params;
 }
 
-function createHandler({ routes, authenticate }) {
+function createHandler({ routes, authenticate, corsFor }) {
   return async (request, response) => {
     let corsHeaders = {};
     try {
@@ -98,32 +102,40 @@ function createHandler({ routes, authenticate }) {
   };
 }
 
-const registry = await loadRegistry();
-const orm = await createOrm({ registry });
-await orm.migrator.up();
+export async function createAdminServer({ env = process.env, orm: providedOrm } = {}) {
+  const registry = await loadRegistry();
+  const orm = providedOrm ?? (await createOrm({ registry, dbName: env.MFTL_ADMIN_DB_PATH }));
+  await orm.migrator.up();
 
-const authenticate = createSsoAuthenticator(process.env, {
-  resolveRoles: async (email) => {
-    const em = orm.em.fork();
-    const user = await em.findOne(AdminUser, { email });
-    return user ? [user.role] : [];
-  },
-});
-
-const ctx = { orm, repoRoot, env: process.env, authenticate };
-const routes = registry.collectRoutes(ctx);
-const server = http.createServer(createHandler({ routes, authenticate }));
-const host = process.env.MFTL_ADMIN_HOST || "127.0.0.1";
-const port = Number(process.env.MFTL_ADMIN_PORT || 8787);
-server.listen(port, host, () =>
-  console.log(`MFTL admin API listening on ${host}:${port} (addons: ${registry.order.join(", ")})`)
-);
-
-async function shutdown() {
-  server.close(async () => {
-    await orm.close(true);
-    process.exit(0);
+  const authenticate = createSsoAuthenticator(env, {
+    resolveRoles: async (email) => {
+      const em = orm.em.fork();
+      const user = await em.findOne(AdminUser, { email });
+      return user ? [user.role] : [];
+    },
   });
+
+  const ctx = { orm, repoRoot, env, authenticate, registry, now: () => new Date() };
+  const routes = [...registry.collectRoutes(ctx), ...createModelRoutes(ctx)];
+  const server = http.createServer(createHandler({ routes, authenticate, corsFor: buildCorsChecker(env) }));
+  return { server, orm, registry };
 }
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  const { server, orm, registry } = await createAdminServer();
+  const host = process.env.MFTL_ADMIN_HOST || "127.0.0.1";
+  const port = Number(process.env.MFTL_ADMIN_PORT || 8787);
+  server.listen(port, host, () =>
+    console.log(`MFTL admin API listening on ${host}:${port} (addons: ${registry.order.join(", ")})`)
+  );
+
+  async function shutdown() {
+    server.close(async () => {
+      await orm.close(true);
+      process.exit(0);
+    });
+  }
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}

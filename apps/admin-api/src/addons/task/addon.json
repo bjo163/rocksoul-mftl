@@ -1,0 +1,6 @@
+{
+  "name": "task",
+  "version": "1.0.0",
+  "depends": ["base", "draft-review"],
+  "description": "Team task records with status, priority, due date, and optional draft linkage."
+}

@@ -13,10 +13,16 @@ import { AdminServiceError } from "../src/addons/base/errors.mjs";
 import { listAudit } from "../src/addons/base/audit.mjs";
 import { listObjects } from "../src/addons/corpus-snapshot/queries.mjs";
 import { createSsoAuthenticator } from "../src/auth.mjs";
+import { createModelCrud } from "../src/model/crud.mjs";
+import { createAdminServer } from "../src/server.mjs";
 
 // Registry: dependency order and cycle rejection.
 const registry = await loadRegistry();
-assert.deepEqual(registry.order, ["base", "corpus-snapshot", "draft-review", "json-export"], "addons load in dependency order");
+assert.deepEqual(
+  registry.order,
+  ["base", "admin-user", "corpus-snapshot", "draft-review", "json-export", "settings", "task", "ui-translation"],
+  "addons load in dependency order"
+);
 
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mftl-addons-"));
 try {
@@ -168,13 +174,210 @@ try {
     assert.ok(actions.includes(expected), `audit contains ${expected}`);
   }
 
+  // ---- Generic model layer: registry, validation, ACL, guards ----
+  const crud = createModelCrud({ orm, registry });
+  const expectedModels = [
+    "admin_audit_event",
+    "admin_user",
+    "admin_canonical_snapshot",
+    "admin_draft",
+    "admin_setting",
+    "admin_task",
+    "ui_translation",
+  ];
+  assert.deepEqual(registry.models.map((model) => model.name).sort(), [...expectedModels].sort(), "registry exposes all declared models");
+
+  const adminActor = onboarded;
+  const metaTask = crud.metadata("admin_task");
+  assert.equal(metaTask.optimisticLock, true, "admin_task uses optimistic locking");
+  const modelList = crud.listModels(adminActor);
+  assert.equal(modelList.length, expectedModels.length);
+  assert.equal(modelList.find((model) => model.name === "admin_canonical_snapshot").readOnly, true);
+
+  const setting = await crud.create("admin_setting", adminActor, { key: "default_locale", value: "id", description: "UI locale" });
+  assert.equal(setting.value, "id");
+  await assert.rejects(
+    () => crud.create("admin_setting", adminActor, { key: "default_locale", value: "en" }),
+    (error) => error instanceof AdminServiceError && error.code === "unique_violation",
+    "unique setting key is rejected"
+  );
+  await assert.rejects(
+    () => crud.create("admin_setting", adminActor, { key: "missing_value" }),
+    (error) => error instanceof AdminServiceError && error.code === "validation_failed",
+    "required field validation runs server-side"
+  );
+  await assert.rejects(
+    () => crud.create("admin_setting", adminActor, { key: "k", value: "v", bogus: 1 }),
+    (error) => error instanceof AdminServiceError && error.code === "unknown_field",
+    "unknown fields are rejected"
+  );
+  await crud.create("admin_setting", adminActor, { key: "page_size", value: "25" });
+
+  const page = await crud.list("admin_setting", adminActor, new URLSearchParams("limit=1&offset=0&sort=key:asc"));
+  assert.equal(page.total, 2, "pagination reports total");
+  assert.equal(page.data.length, 1, "limit is applied");
+  assert.equal(page.data[0].key, "default_locale", "sort order is applied");
+  const filtered = await crud.list("admin_setting", adminActor, new URLSearchParams("q=page"));
+  assert.equal(filtered.total, 1, "free-text query filters records");
+
+  const updatedSetting = await crud.update("admin_setting", adminActor, setting.id, { value: "en" });
+  assert.equal(updatedSetting.value, "en", "update applies writable fields");
+  await assert.rejects(
+    () => crud.update("admin_setting", adminActor, setting.id, { id: "other" }),
+    (error) => error instanceof AdminServiceError && error.code === "readonly_field",
+    "readonly fields are rejected on update"
+  );
+  await assert.rejects(
+    () => crud.create("admin_setting", editor, { key: "editor_key", value: "x" }),
+    (error) => error instanceof AdminServiceError && error.code === "model_forbidden",
+    "editor cannot create settings"
+  );
+  const editorRead = await crud.list("admin_setting", editor, new URLSearchParams(""));
+  assert.equal(editorRead.total, 2, "editor can read settings");
+  await assert.rejects(
+    () => crud.create("admin_canonical_snapshot", adminActor, { objectKey: "x:y", kind: "claims", objectId: "y", sourcePath: "p", sha256: "h", rawJson: {} }),
+    (error) => error instanceof AdminServiceError && error.code === "model_read_only",
+    "read-only models reject writes"
+  );
+
+  // Admin identity guards: no self-demotion, no self-unlink.
+  const adminRow = await orm.em.fork().findOne(AdminUser, { email: firstAdmin.email });
+  assert.ok(adminRow, "onboarded admin row exists");
+  const onboardedAdminId = adminRow.id;
+  await assert.rejects(
+    () => crud.update("admin_user", adminActor, onboardedAdminId, { role: "editor" }),
+    (error) => error instanceof AdminServiceError && error.code === "update_forbidden",
+    "admin cannot demote self"
+  );
+  await assert.rejects(
+    () => crud.unlink("admin_user", adminActor, onboardedAdminId),
+    (error) => error instanceof AdminServiceError && error.code === "unlink_forbidden",
+    "admin cannot unlink self"
+  );
+  const secondAdmin = await crud.create("admin_user", adminActor, { email: "second@example.com", subject: "second@example.com", role: "editor" });
+  const promoted = await crud.update("admin_user", adminActor, secondAdmin.id, { role: "reviewer" });
+  assert.equal(promoted.role, "reviewer", "other admin records can be updated");
+  await crud.unlink("admin_user", adminActor, secondAdmin.id);
+
+  // Task model: defaults, optimistic lock, m2o reference.
+  const task = await crud.create("admin_task", editor, { title: "Review Inana draft" });
+  assert.equal(task.status, "open", "task status default applies");
+  assert.equal(task.priority, "p1", "task priority default applies");
+  assert.equal(task.version, 1, "task starts at version 1");
+  await assert.rejects(
+    () => crud.update("admin_task", editor, task.id, { title: "Renamed" }),
+    (error) => error instanceof AdminServiceError && error.code === "expected_version_required",
+    "locked models require expectedVersion"
+  );
+  await assert.rejects(
+    () => crud.update("admin_task", editor, task.id, { expectedVersion: 99, title: "Renamed" }),
+    (error) => error instanceof AdminServiceError && error.code === "version_conflict",
+    "stale expectedVersion is rejected"
+  );
+  const taskUpdated = await crud.update("admin_task", editor, task.id, { expectedVersion: task.version, status: "in_progress" });
+  assert.equal(taskUpdated.version, 2, "version increments on update");
+  assert.equal(taskUpdated.status, "in_progress");
+  await assert.rejects(
+    () => crud.create("admin_task", editor, { title: "Bad link", draftId: "missing-draft" }),
+    (error) => error instanceof AdminServiceError && error.code === "m2o_not_found",
+    "m2o targets must exist"
+  );
+  const linkedTask = await crud.create("admin_task", editor, { title: "Linked task", draftId: draft.id });
+  assert.equal(linkedTask.draftId, draft.id, "valid m2o reference is stored");
+  await assert.rejects(
+    () => crud.create("admin_task", reviewer, { title: "Reviewer task" }),
+    (error) => error instanceof AdminServiceError && error.code === "model_forbidden",
+    "reviewer cannot create tasks"
+  );
+
+  // UI translation: composite unique, locale selection, export bundle.
+  await crud.create("ui_translation", editor, { key: "appName", locale: "id", value: "Ruang kerja MFTL" });
+  await assert.rejects(
+    () => crud.create("ui_translation", editor, { key: "appName", locale: "id", value: "duplikat" }),
+    (error) => error instanceof AdminServiceError && error.code === "unique_violation",
+    "duplicate key+locale is rejected"
+  );
+  await assert.rejects(
+    () => crud.create("ui_translation", editor, { key: "appName", locale: "fr", value: "x" }),
+    (error) => error instanceof AdminServiceError && error.code === "validation_failed",
+    "locale selection is enforced"
+  );
+
+  const modelAudits = await listAudit(orm, 100);
+  const modelActions = modelAudits.map((event) => event.action);
+  for (const expected of ["model.create", "model.update", "model.unlink"]) {
+    assert.ok(modelActions.includes(expected), `audit contains ${expected}`);
+  }
+
+  // ---- HTTP round-trip through createAdminServer ----
+  const httpEnv = {
+    MFTL_SSO_PROXY_TOKEN: "{{SECRET_c7u8e53e}}",
+    MFTL_SSO_ROLE_MAP: JSON.stringify({ "mftl-admins": "admin", "mftl-editors": "editor" }),
+    MFTL_BOOTSTRAP_TOKEN: "{{SECRET_p5q6r7s8}}",
+    MFTL_ADMIN_CORS_ORIGINS: "http://localhost:5173",
+  };
+  const { server } = await createAdminServer({ env: httpEnv, orm });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const adminHeaders = {
+    "x-mftl-proxy-token": "{{SECRET_c7u8e53e}}",
+    "x-mftl-auth-user": "admin@example.com",
+    "x-mftl-auth-email": "admin@example.com",
+    "x-mftl-auth-groups": "mftl-admins",
+  };
+  const editorHeaders = {
+    ...adminHeaders,
+    "x-mftl-auth-user": "http-editor@example.com",
+    "x-mftl-auth-email": "http-editor@example.com",
+    "x-mftl-auth-groups": "mftl-editors",
+  };
+  const call = async (path, { method = "GET", headers = adminHeaders, body } = {}) => {
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: { ...headers, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json() };
+  };
+
+  try {
+    let response = await call("/health");
+    assert.equal(response.status, 200, "health endpoint responds");
+    response = await call("/api/admin/models");
+    assert.equal(response.status, 200, "model list responds");
+    assert.equal(response.body.data.length, expectedModels.length, "model list returns every model");
+    response = await call("/api/admin/models", { headers: {} });
+    assert.equal(response.status, 401, "model list requires the SSO proxy token");
+    response = await call("/api/admin/models/admin_task");
+    assert.equal(response.body.data.name, "admin_task", "single model metadata responds");
+    response = await call("/api/admin/models/admin_setting/records?limit=1&sort=key:asc");
+    assert.equal(response.status, 200, "record list responds");
+    assert.ok(response.body.total >= 2, "record list reports total");
+    response = await call("/api/admin/models/admin_setting/records", { method: "POST", body: { key: "http_key", value: "http" } });
+    assert.equal(response.status, 201, "record create responds");
+    response = await call("/api/admin/models/admin_task/records", { headers: editorHeaders, method: "POST", body: { title: "HTTP editor task" } });
+    assert.equal(response.status, 201, "editor can create tasks over HTTP");
+    response = await call("/api/admin/models/admin_setting/records", { headers: editorHeaders, method: "POST", body: { key: "blocked", value: "x" } });
+    assert.equal(response.status, 403, "editor cannot create settings over HTTP");
+    response = await call("/api/admin/models/does_not_exist");
+    assert.equal(response.status, 404, "unknown model returns 404");
+    response = await call("/api/admin/ui-translations/export", { method: "POST", body: {} });
+    assert.equal(response.status, 200, "translation export responds");
+    assert.equal(response.body.data.format, "mftl-ui-translations.v1", "export bundle format");
+    assert.ok(response.body.data.entries.length >= 1, "export includes entries");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+
   console.log("ADMIN SMOKE PASS:", JSON.stringify({
     addons: registry.order,
+    models: registry.models.length,
     baseline: scan.objects.length,
     onboarding: "first admin persisted, flow closed",
     drafts: 1,
     exports: bundle.files.length,
-    audits: audits.length,
+    audits: modelAudits.length,
+    http: "model CRUD, ACL, metadata, export verified",
   }));
 } finally {
   await orm.close(true);

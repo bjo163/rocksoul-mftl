@@ -1,0 +1,6 @@
+{
+  "name": "admin-user",
+  "version": "1.0.0",
+  "depends": ["base"],
+  "description": "Managed admin identity records with self-protection guards."
+}

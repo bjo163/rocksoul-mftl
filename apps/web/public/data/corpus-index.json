@@ -1,6 +1,6 @@
 {
   "schema_version": "corpus-index.v0.5",
-  "generated_at": "2026-12-24T00:09:09.944Z",
+  "generated_at": "2026-12-24T14:29:48.455Z",
   "counts": {
     "canonical_records": 2,
     "candidates": 16,
@@ -1034,42 +1034,42 @@
           "id": "CAND-AFR-MAMI-WATA-000001",
           "label": "Mami Wata water-spirit traditions",
           "date": "2026-09-07T13:45:20Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",
           "id": "CAND-JPN-AMATERASU-000001",
           "label": "Amaterasu and the Heavenly Rock Cave narrative",
           "date": "2026-09-07T13:45:20Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",
           "id": "CAND-MAYA-POPOL-VUH-000001",
           "label": "Popol Vuh K'iche' Maya narrative tradition",
           "date": "2026-09-07T13:45:20Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",
           "id": "CAND-HAW-PELE-000001",
           "label": "Pelehonuamea (Pele)",
           "date": "2026-09-07T12:45:45Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",
           "id": "CAND-IDN-TIRTA-EMPUL-000001",
           "label": "Tirta Empul sacred spring tradition",
           "date": "2026-09-07T12:45:45Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",
           "id": "CAND-MAO-MAUI-000001",
           "label": "Māui",
           "date": "2026-09-07T12:45:45Z",
-          "age_days": 107
+          "age_days": 108
         }
       ],
       "research_velocity": [

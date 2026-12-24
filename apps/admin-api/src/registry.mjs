@@ -70,11 +70,29 @@ export async function loadRegistry(addonsDir = path.join(import.meta.dirname, "a
     addons.push({ manifest, module });
   }
 
+  const models = addons.flatMap((addon) => addon.module.models ?? []);
+  const modelNames = new Set();
+  for (const model of models) {
+    if (modelNames.has(model.name)) throw new Error(`Duplicate model name: ${model.name}`);
+    modelNames.add(model.name);
+    if (!model.fields?.id || model.fields.id.type !== "string") {
+      throw new Error(`Model "${model.name}" must declare a readonly string id field.`);
+    }
+  }
+  for (const model of models) {
+    for (const [key, field] of Object.entries(model.fields)) {
+      if (field.type === "m2o" && !modelNames.has(field.ref)) {
+        throw new Error(`Model "${model.name}" field "${key}" references unknown model "${field.ref}".`);
+      }
+    }
+  }
+
   return {
     addons,
     order: addons.map((addon) => addon.manifest.name),
     entities: addons.flatMap((addon) => addon.module.entities ?? []),
     migrations: addons.flatMap((addon) => addon.module.migrations ?? []),
+    models,
     collectRoutes(ctx) {
       return addons.flatMap((addon) =>
         (addon.module.routes(ctx) ?? []).map((route) => ({ ...route, addon: addon.manifest.name }))
