@@ -3,41 +3,21 @@ import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { AdminAuditEvent, AdminDraft, CanonicalSnapshot } from "../entities.mjs";
-import { DATASETS, DRAFT_OPERATIONS } from "../record-schemas.mjs";
-
-export class AdminServiceError extends Error {
-  constructor(status, code, message, details = undefined) {
-    super(message);
-    this.name = "AdminServiceError";
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
-}
-
-function hashText(value) {
-  return createHash("sha256").update(value).digest("hex");
-}
-
-function objectIdFor(kind, payload) {
-  const dataset = DATASETS[kind];
-  return dataset ? payload?.[dataset.idField] : undefined;
-}
-
-function relativeFile(kind, objectId) {
-  const dataset = DATASETS[kind];
-  if (!dataset) throw new AdminServiceError(400, "unsupported_kind", `Unsupported data type: ${kind}`);
-  return `data/${dataset.directory}/${objectId}.json`;
-}
+import { AdminDraft } from "./entities.mjs";
+import { AdminServiceError } from "../base/errors.mjs";
+import { audit } from "../base/audit.mjs";
+import { DATASETS, DRAFT_OPERATIONS } from "../corpus-snapshot/record-schemas.mjs";
+import { latestSnapshot } from "../corpus-snapshot/queries.mjs";
 
 function createSchemaValidators(repoRoot) {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   addFormats(ajv);
-  return Object.fromEntries(Object.entries(DATASETS).map(([kind, dataset]) => {
-    const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas", dataset.schema), "utf8"));
-    return [kind, ajv.compile(schema)];
-  }));
+  return Object.fromEntries(
+    Object.entries(DATASETS).map(([kind, dataset]) => {
+      const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas", dataset.schema), "utf8"));
+      return [kind, ajv.compile(schema)];
+    })
+  );
 }
 
 function validateObject(validators, kind, objectId, payload) {
@@ -46,61 +26,30 @@ function validateObject(validators, kind, objectId, payload) {
   if (!validate(payload)) {
     throw new AdminServiceError(422, "schema_validation_failed", `Payload failed ${DATASETS[kind].schema} validation.`, validate.errors);
   }
-  const actualId = objectIdFor(kind, payload);
+  const actualId = payload?.[DATASETS[kind].idField];
   if (actualId !== objectId) {
     throw new AdminServiceError(422, "object_id_mismatch", `Payload ${DATASETS[kind].idField} must match ${objectId}.`);
   }
 }
 
-function audit(em, actor, action, objectKey, draftId, detail, now) {
-  em.persist(em.create(AdminAuditEvent, {
-    id: randomUUID(),
-    actor,
-    action,
-    objectKey: objectKey ?? null,
-    draftId: draftId ?? null,
-    detailJson: JSON.stringify(detail ?? {}),
-    occurredAt: now,
-  }));
+function hydrate(draft) {
+  return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
 }
 
-async function latestSnapshot(em, objectKey) {
-  return em.findOne(CanonicalSnapshot, { objectKey }, { orderBy: { importedAt: "desc", id: "desc" } });
-}
-
-export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
+export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
   const validators = createSchemaValidators(repoRoot);
-
-  async function listObjects({ kind, search = "" } = {}) {
-    const em = orm.em.fork();
-    const where = kind ? { kind } : {};
-    const snapshots = await em.find(CanonicalSnapshot, where, { orderBy: { importedAt: "desc" } });
-    const latestByKey = new Map();
-    for (const snapshot of snapshots) if (!latestByKey.has(snapshot.objectKey)) latestByKey.set(snapshot.objectKey, snapshot);
-    const needle = String(search).trim().toLowerCase();
-    return [...latestByKey.values()]
-      .filter((snapshot) => !needle || `${snapshot.objectId} ${snapshot.kind} ${snapshot.sourcePath}`.toLowerCase().includes(needle))
-      .map((snapshot) => ({
-        kind: snapshot.kind,
-        objectId: snapshot.objectId,
-        sourcePath: snapshot.sourcePath,
-        sha256: snapshot.sha256,
-        payload: JSON.parse(snapshot.rawJson),
-      }));
-  }
 
   async function listDrafts({ status, kind } = {}) {
     const em = orm.em.fork();
-    const where = { ...(status ? { status } : {}), ...(kind ? { kind } : {}) };
-    const drafts = await em.find(AdminDraft, where, { orderBy: { updatedAt: "desc" } });
-    return drafts.map((draft) => ({ ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined }));
+    const drafts = await em.find(AdminDraft, { ...(status ? { status } : {}), ...(kind ? { kind } : {}) }, { orderBy: { updatedAt: "desc" } });
+    return drafts.map(hydrate);
   }
 
   async function getDraft(id) {
     const em = orm.em.fork();
     const draft = await em.findOne(AdminDraft, { id });
     if (!draft) throw new AdminServiceError(404, "draft_not_found", "Draft not found.");
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
   async function createDraft(actor, input) {
@@ -142,7 +91,7 @@ export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
     em.persist(draft);
     audit(em, actor.email, "draft.created", objectKey, draft.id, { operation, baseHash: draft.baseHash }, timestamp);
     await em.flush();
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
   async function updateDraft(actor, id, input) {
@@ -161,7 +110,7 @@ export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
     draft.updatedAt = now();
     audit(em, actor.email, "draft.updated", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
     await em.flush();
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
   async function submitDraft(actor, id) {
@@ -175,7 +124,7 @@ export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
     draft.updatedAt = now();
     audit(em, actor.email, "draft.submitted", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
     await em.flush();
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
   async function reviewDraft(actor, id, { decision, note } = {}) {
@@ -197,7 +146,7 @@ export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
     draft.version += 1;
     audit(em, actor.email, `draft.${decision}`, draft.objectKey, draft.id, { note: draft.reviewNote, version: draft.version }, draft.updatedAt);
     await em.flush();
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
   async function cancelDraft(actor, id) {
@@ -211,37 +160,8 @@ export function createAdminService({ orm, repoRoot, now = () => new Date() }) {
     draft.updatedAt = now();
     audit(em, actor.email, "draft.cancelled", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
     await em.flush();
-    return { ...draft, payload: JSON.parse(draft.payloadJson), payloadJson: undefined };
+    return hydrate(draft);
   }
 
-  async function exportApproved(actor) {
-    const em = orm.em.fork();
-    const drafts = await em.find(AdminDraft, { status: "approved" }, { orderBy: { updatedAt: "asc" } });
-    const files = [];
-    const archiveProposals = [];
-    for (const draft of drafts) {
-      const snapshot = await latestSnapshot(em, draft.objectKey);
-      if (draft.operation === "create" && snapshot) throw new AdminServiceError(409, "export_conflict", `${draft.objectKey} appeared in canonical JSON after this draft was created.`);
-      if (draft.operation !== "create" && (!snapshot || snapshot.sha256 !== draft.baseHash)) {
-        throw new AdminServiceError(409, "export_conflict", `${draft.objectKey} changed in canonical JSON after this draft was created.`, { currentHash: snapshot?.sha256 ?? null, baseHash: draft.baseHash });
-      }
-      if (draft.operation === "archive") {
-        archiveProposals.push({ kind: draft.kind, objectId: draft.objectId, sourcePath: relativeFile(draft.kind, draft.objectId), note: draft.reviewNote, draftId: draft.id });
-      } else {
-        files.push({ kind: draft.kind, objectId: draft.objectId, path: relativeFile(draft.kind, draft.objectId), payload: JSON.parse(draft.payloadJson), baseHash: draft.baseHash, operation: draft.operation });
-      }
-    }
-    const output = { format: "mftl-admin-json-export.v1", generatedAt: now().toISOString(), generatedBy: actor.email, files, archiveProposals };
-    audit(em, actor.email, "export.generated", null, null, { draftIds: drafts.map((draft) => draft.id), fileCount: files.length, archiveProposalCount: archiveProposals.length }, now());
-    await em.flush();
-    return output;
-  }
-
-  async function listAudit(limit = 100) {
-    const em = orm.em.fork();
-    const events = await em.find(AdminAuditEvent, {}, { orderBy: { occurredAt: "desc" }, limit: Math.min(Math.max(Number(limit) || 100, 1), 500) });
-    return events.map((event) => ({ ...event, detail: JSON.parse(event.detailJson), detailJson: undefined }));
-  }
-
-  return { listObjects, listDrafts, getDraft, createDraft, updateDraft, submitDraft, reviewDraft, cancelDraft, exportApproved, listAudit };
+  return { listDrafts, getDraft, createDraft, updateDraft, submitDraft, reviewDraft, cancelDraft };
 }

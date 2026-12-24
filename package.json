@@ -14,6 +14,8 @@
     "build": "npm run validate && npm run admin:check && npm run index && npm --workspace @mftl/web run build",
     "api:build": "npm --workspace @mftl/web run api:build",
     "admin:dev": "npm --workspace @mftl/admin-api run dev",
+    "admin:dev:proxy": "npm --workspace @mftl/admin-api run dev:proxy",
+    "admin:smoke": "npm --workspace @mftl/admin-api run smoke",
     "admin:db:migrate": "npm --workspace @mftl/admin-api run db:migrate",
     "admin:import:dry-run": "npm --workspace @mftl/admin-api run import:dry-run",
     "admin:import:apply": "npm --workspace @mftl/admin-api run import:apply",

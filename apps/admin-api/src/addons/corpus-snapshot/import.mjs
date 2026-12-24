@@ -3,8 +3,8 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { CanonicalSnapshot } from "../entities.mjs";
-import { DATASETS } from "../record-schemas.mjs";
+import { CanonicalSnapshot } from "./entities.mjs";
+import { DATASETS } from "./record-schemas.mjs";
 
 function walkJson(directory) {
   if (!fs.existsSync(directory)) return [];
@@ -25,6 +25,10 @@ function createValidators(repoRoot) {
       return [kind, { dataset, validate: ajv.compile(schema) }];
     })
   );
+}
+
+function ajvErrorSummary(errors = []) {
+  return errors.slice(0, 4).map((error) => `${error.instancePath || "/"} ${error.message}`).join("; ");
 }
 
 export function scanBaseline({ repoRoot }) {
@@ -58,23 +62,24 @@ export function scanBaseline({ repoRoot }) {
         continue;
       }
 
+      const sha256 = createHash("sha256").update(rawJson).digest("hex");
       objects.push({
-        id: `${kind}:${objectId}:${createHash("sha256").update(rawJson).digest("hex")}`,
+        id: `${kind}:${objectId}:${sha256}`,
         objectKey: `${kind}:${objectId}`,
         kind,
         objectId,
         sourcePath: path.relative(repoRoot, filePath).split(path.sep).join("/"),
-        sha256: createHash("sha256").update(rawJson).digest("hex"),
+        sha256,
         rawJson,
       });
     }
   }
 
-  return { objects, errors, counts: Object.fromEntries(Object.keys(DATASETS).map((kind) => [kind, objects.filter((item) => item.kind === kind).length])) };
-}
-
-function ajvErrorSummary(errors = []) {
-  return errors.slice(0, 4).map((error) => `${error.instancePath || "/"} ${error.message}`).join("; ");
+  return {
+    objects,
+    errors,
+    counts: Object.fromEntries(Object.keys(DATASETS).map((kind) => [kind, objects.filter((item) => item.kind === kind).length])),
+  };
 }
 
 export async function importBaseline(orm, scan, { now = new Date() } = {}) {

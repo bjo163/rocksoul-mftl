@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "node src/server.mjs",
     "start": "node src/server.mjs",
+    "dev:proxy": "node scripts/dev-sso-proxy.mjs",
     "db:migrate": "node src/cli.mjs migrate",
     "import:dry-run": "node src/cli.mjs import --dry-run",
     "import:apply": "node src/cli.mjs import --apply",
-    "check": "node --check src/server.mjs && node --check src/cli.mjs && node --check src/services/admin-service.mjs && node --check src/services/baseline-import.mjs && node --check src/auth.mjs && node --check src/entities.mjs && node --check src/orm.mjs && node --check src/migrations/Migration20261224000100.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "check": "node scripts/check-syntax.mjs"
   },
   "dependencies": {
     "@mikro-orm/core": "^7.2.16",

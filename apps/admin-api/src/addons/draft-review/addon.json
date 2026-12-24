@@ -1,0 +1,6 @@
+{
+  "name": "draft-review",
+  "version": "1.0.0",
+  "depends": ["base", "corpus-snapshot"],
+  "description": "Draft CRUD over imported snapshots with review workflow and optimistic versioning."
+}

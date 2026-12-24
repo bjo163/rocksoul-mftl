@@ -1,0 +1,6 @@
+{
+  "name": "corpus-snapshot",
+  "version": "1.0.0",
+  "depends": ["base"],
+  "description": "Append-only snapshots of canonical MFTL JSON with schema-gated import and read queries."
+}

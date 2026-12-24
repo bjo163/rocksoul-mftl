@@ -12,3 +12,9 @@ export const DATASETS = Object.freeze({
 
 export const DRAFT_OPERATIONS = Object.freeze(["create", "update", "archive"]);
 export const DRAFT_STATUSES = Object.freeze(["draft", "in_review", "approved", "rejected", "cancelled"]);
+
+export function relativeFile(kind, objectId) {
+  const dataset = DATASETS[kind];
+  if (!dataset) throw new Error(`Unsupported data type: ${kind}`);
+  return `data/${dataset.directory}/${objectId}.json`;
+}

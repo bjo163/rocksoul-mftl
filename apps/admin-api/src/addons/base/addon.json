@@ -1,0 +1,6 @@
+{
+  "name": "base",
+  "version": "1.0.0",
+  "depends": [],
+  "description": "Core admin addon: SSO identity, persistent admin user, audit log, onboarding."
+}

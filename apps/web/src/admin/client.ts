@@ -80,6 +80,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const adminApi = {
   session: () => request<AdminSession>("/api/admin/session"),
+  onboardingStatus: () => request<{ setupRequired: boolean }>("/api/admin/onboarding/status"),
+  completeOnboarding: (bootstrapToken: string) =>
+    request<AdminSession>("/api/admin/onboarding/complete", { method: "POST", body: JSON.stringify({ bootstrapToken }) }),
   objects: (params: { kind?: string; search?: string } = {}) => {
     const query = new URLSearchParams();
     if (params.kind) query.set("kind", params.kind);

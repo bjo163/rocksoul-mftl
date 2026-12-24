@@ -1,0 +1,6 @@
+{
+  "name": "json-export",
+  "version": "1.0.0",
+  "depends": ["draft-review", "corpus-snapshot"],
+  "description": "Exports approved drafts as a JSON bundle with stale-hash guards; never writes canonical data."
+}

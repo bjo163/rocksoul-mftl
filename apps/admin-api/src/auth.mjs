@@ -16,7 +16,13 @@ function splitGroups(value) {
   return value.split(",").map((group) => group.trim()).filter(Boolean);
 }
 
-export function createSsoAuthenticator(env = process.env) {
+/**
+ * Authentication only: validates the trusted SSO proxy token and identity headers,
+ * then resolves roles from the group map plus any persisted admin user.
+ * Authorization happens per route via the addon guards.
+ */
+export function createSsoAuthenticator(env = process.env, options = {}) {
+  const { resolveRoles = async () => [] } = options;
   const proxyToken = env.MFTL_SSO_PROXY_TOKEN;
   if (!proxyToken) throw new Error("MFTL_SSO_PROXY_TOKEN is required; admin API refuses to start without a trusted SSO proxy.");
 
@@ -34,7 +40,7 @@ export function createSsoAuthenticator(env = process.env) {
     throw new Error("MFTL_SSO_ROLE_MAP must be a JSON object of group name to role.");
   }
 
-  return function authenticate(request) {
+  return async function authenticate(request) {
     if (!safeEqual(request.headers[tokenHeader], proxyToken)) {
       return { ok: false, status: 401, error: "sso_proxy_required" };
     }
@@ -46,9 +52,21 @@ export function createSsoAuthenticator(env = process.env) {
       return { ok: false, status: 401, error: "sso_identity_incomplete" };
     }
 
-    const roles = [...new Set(groups.map((group) => roleMap[group]).filter((role) => ["editor", "reviewer", "admin"].includes(role)))];
-    if (!roles.length) return { ok: false, status: 403, error: "sso_group_not_authorized" };
+    const normalizedEmail = email.trim().toLowerCase();
+    const groupRoles = groups
+      .map((group) => roleMap[group])
+      .filter((role) => ["editor", "reviewer", "admin"].includes(role));
+    let persistentRoles = [];
+    try {
+      persistentRoles = await resolveRoles(normalizedEmail);
+    } catch {
+      persistentRoles = [];
+    }
 
-    return { ok: true, actor: { subject: subject.trim(), email: email.trim().toLowerCase(), groups, roles } };
+    const roles = [...new Set([...groupRoles, ...persistentRoles])];
+    return {
+      ok: true,
+      actor: { subject: subject.trim(), email: normalizedEmail, groups, roles },
+    };
   };
 }

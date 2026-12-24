@@ -70,18 +70,34 @@ export function AdminApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [bootstrapToken, setBootstrapToken] = useState("");
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [setupError, setSetupError] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [identity, canonical, draftRows, auditRows] = await Promise.all([
-        adminApi.session(),
+      const identity = await adminApi.session();
+      const setup = await adminApi.onboardingStatus();
+      setSession(identity);
+      setSetupRequired(setup.setupRequired);
+
+      if (setup.setupRequired || identity.roles.length === 0) {
+        setObjects([]);
+        setDrafts([]);
+        setAudit([]);
+        setSelected(null);
+        if (!setup.setupRequired && identity.roles.length === 0) setError(text.requestDenied);
+        return;
+      }
+
+      const [canonical, draftRows, auditRows] = await Promise.all([
         adminApi.objects({ kind: kind || undefined, search: search || undefined }),
         adminApi.drafts(),
         adminApi.audit(),
       ]);
-      setSession(identity);
       setObjects(canonical);
       setDrafts(draftRows);
       setAudit(auditRows);
@@ -98,10 +114,11 @@ export function AdminApp() {
       const apiError = caught instanceof AdminApiError ? caught : null;
       setError(apiError?.status === 401 || apiError?.status === 403 ? text.accessDeniedHint : text.connectionError);
       setSession(null);
+      setSetupRequired(false);
     } finally {
       setLoading(false);
     }
-  }, [kind, search, text.accessDeniedHint, text.connectionError]);
+  }, [kind, search, text.accessDeniedHint, text.connectionError, text.requestDenied]);
 
   useEffect(() => {
     void refresh();
@@ -249,6 +266,34 @@ export function AdminApp() {
     }
   };
 
+  const submitSetup = async () => {
+    if (!bootstrapToken.trim()) {
+      setSetupError(text.setupTokenRequired);
+      return;
+    }
+    setSetupBusy(true);
+    setSetupError("");
+    setNotice("");
+    try {
+      const updated = await adminApi.completeOnboarding(bootstrapToken);
+      setSession(updated);
+      setBootstrapToken("");
+      setNotice(text.setupSuccess);
+      await refresh();
+    } catch (caught) {
+      if (caught instanceof AdminApiError) {
+        if (caught.code === "setup_not_configured") setSetupError(text.setupNotConfigured);
+        else if (caught.code === "setup_already_done") setSetupError(text.setupAlreadyDone);
+        else if (caught.code === "invalid_bootstrap_token") setSetupError(text.setupInvalidToken);
+        else setSetupError(translatedError(caught, text));
+      } else {
+        setSetupError(caught instanceof Error ? caught.message : text.connectionError);
+      }
+    } finally {
+      setSetupBusy(false);
+    }
+  };
+
   return (
     <main className="admin-shell">
       <header className="admin-header">
@@ -265,14 +310,54 @@ export function AdminApp() {
       </header>
 
       {loading ? <div className="admin-notice" role="status">{text.loading}</div> : null}
-      {!loading && error && !session ? (
+      {!loading && !session ? (
         <section className="admin-access-panel" role="alert">
           <h2>{text.accessDenied}</h2>
           <p>{error}</p>
         </section>
       ) : null}
 
-      {session ? (
+      {!loading && session && setupRequired ? (
+        <section className="admin-access-panel" aria-labelledby="admin-setup-title">
+          <p className="admin-eyebrow">{text.firstRun}</p>
+          <h2 id="admin-setup-title">{text.setupTitle}</h2>
+          <p>{text.setupDescription}</p>
+          <label className="admin-setup-field">
+            <span>{text.bootstrapToken}</span>
+            <Input
+              type="password"
+              value={bootstrapToken}
+              onChange={(event) => setBootstrapToken(event.target.value)}
+              autoComplete="off"
+              placeholder={text.bootstrapToken}
+              aria-label={text.bootstrapToken}
+            />
+          </label>
+          <div className="admin-actions">
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              className="admin-button primary"
+              disabled={setupBusy || !bootstrapToken.trim()}
+              onClick={() => void submitSetup()}
+            >
+              {text.setupSubmit}
+            </Button>
+          </div>
+          {setupError ? <p className="admin-message error" role="alert">{setupError}</p> : null}
+          {notice ? <p className="admin-message success" role="status">{notice}</p> : null}
+        </section>
+      ) : null}
+
+      {!loading && session && !setupRequired && session.roles.length === 0 ? (
+        <section className="admin-access-panel" role="alert">
+          <h2>{text.accessDenied}</h2>
+          <p>{error || text.requestDenied}</p>
+        </section>
+      ) : null}
+
+      {session && !setupRequired && session.roles.length > 0 ? (
         <>
           <div className="admin-stats" aria-label={text.columns}>
             <div><strong>{objects.length}</strong><span>{text.snapshots}</span></div>

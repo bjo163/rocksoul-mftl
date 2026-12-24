@@ -1,14 +1,17 @@
 import http from "node:http";
-import { createOrm } from "./orm.mjs";
+import { loadRegistry } from "./registry.mjs";
+import { createOrm, repoRoot } from "./orm.mjs";
 import { createSsoAuthenticator } from "./auth.mjs";
-import { createAdminService, AdminServiceError } from "./services/admin-service.mjs";
-import { repoRoot } from "./orm.mjs";
+import { AdminUser } from "./addons/base/entities.mjs";
+import { AdminServiceError } from "./addons/base/errors.mjs";
 
 const maxBodyBytes = Number(process.env.MFTL_ADMIN_MAX_BODY_BYTES || 1_048_576);
-const allowedOrigins = new Set(String(process.env.MFTL_ADMIN_CORS_ORIGINS || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean));
+const allowedOrigins = new Set(
+  String(process.env.MFTL_ADMIN_CORS_ORIGINS || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 
 function sendJson(response, status, body, corsHeaders = {}) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...corsHeaders });
@@ -44,13 +47,21 @@ async function readJson(request) {
   }
 }
 
-function requireRole(actor, roles) {
-  if (!roles.some((role) => actor.roles.includes(role))) {
-    throw new AdminServiceError(403, "role_forbidden", "Your SSO group does not allow this operation.");
+function matchRoute(pattern, pathname) {
+  const patternSegments = pattern.split("/").filter(Boolean);
+  const pathSegments = pathname.split("/").filter(Boolean);
+  if (patternSegments.length !== pathSegments.length) return null;
+  const params = {};
+  for (let index = 0; index < patternSegments.length; index += 1) {
+    const expected = patternSegments[index];
+    const actual = pathSegments[index];
+    if (expected.startsWith(":")) params[expected.slice(1)] = decodeURIComponent(actual);
+    else if (expected !== actual) return null;
   }
+  return params;
 }
 
-function handler(service, authenticate) {
+function createHandler({ routes, authenticate }) {
   return async (request, response) => {
     let corsHeaders = {};
     try {
@@ -59,80 +70,54 @@ function handler(service, authenticate) {
         response.writeHead(204, corsHeaders);
         return response.end();
       }
+
       const url = new URL(request.url || "/", "http://localhost");
-      if (request.method === "GET" && url.pathname === "/health") return sendJson(response, 200, { status: "ok", service: "mftl-admin-api" }, corsHeaders);
-      if (!url.pathname.startsWith("/api/admin/")) return sendJson(response, 404, { error: "not_found" }, corsHeaders);
+      if (request.method === "GET" && url.pathname === "/health") {
+        return sendJson(response, 200, { status: "ok", service: "mftl-admin-api" }, corsHeaders);
+      }
+      if (!url.pathname.startsWith("/api/admin/")) {
+        return sendJson(response, 404, { error: "not_found" }, corsHeaders);
+      }
 
-      const auth = authenticate(request);
-      if (!auth.ok) return sendJson(response, auth.status, { error: auth.error }, corsHeaders);
-      const actor = auth.actor;
-      const segments = url.pathname.split("/").filter(Boolean).map((segment) => decodeURIComponent(segment));
-      const [, , resource, id, action] = segments;
-
-      if (request.method === "GET" && resource === "session") {
-        return sendJson(response, 200, { data: actor }, corsHeaders);
+      const send = (status, body) => sendJson(response, status, body, corsHeaders);
+      for (const route of routes) {
+        if (route.method !== request.method) continue;
+        const params = matchRoute(route.path, url.pathname);
+        if (!params) continue;
+        const body = ["POST", "PUT"].includes(request.method) ? await readJson(request) : {};
+        return await route.handler({ req: request, res: response, params, query: url.searchParams, body, send });
       }
-      if (request.method === "GET" && resource === "objects") {
-        requireRole(actor, ["editor", "reviewer", "admin"]);
-        const data = await service.listObjects({ kind: url.searchParams.get("kind") || undefined, search: url.searchParams.get("search") || "" });
-        return sendJson(response, 200, { data }, corsHeaders);
-      }
-      if (request.method === "GET" && resource === "drafts" && !id) {
-        requireRole(actor, ["editor", "reviewer", "admin"]);
-        const data = await service.listDrafts({ status: url.searchParams.get("status") || undefined, kind: url.searchParams.get("kind") || undefined });
-        return sendJson(response, 200, { data }, corsHeaders);
-      }
-      if (request.method === "POST" && resource === "drafts" && !id) {
-        requireRole(actor, ["editor", "admin"]);
-        return sendJson(response, 201, { data: await service.createDraft(actor, await readJson(request)) }, corsHeaders);
-      }
-      if (request.method === "POST" && resource === "export" && !id) {
-        requireRole(actor, ["reviewer", "admin"]);
-        return sendJson(response, 200, { data: await service.exportApproved(actor) }, corsHeaders);
-      }
-      if (request.method === "GET" && resource === "audit") {
-        requireRole(actor, ["reviewer", "admin"]);
-        return sendJson(response, 200, { data: await service.listAudit(url.searchParams.get("limit")) }, corsHeaders);
-      }
-      if (resource === "drafts" && id) {
-        if (request.method === "GET" && !action) {
-          requireRole(actor, ["editor", "reviewer", "admin"]);
-          return sendJson(response, 200, { data: await service.getDraft(id) }, corsHeaders);
-        }
-        if (request.method === "PUT" && !action) {
-          requireRole(actor, ["editor", "admin"]);
-          return sendJson(response, 200, { data: await service.updateDraft(actor, id, await readJson(request)) }, corsHeaders);
-        }
-        if (request.method === "DELETE" && !action) {
-          requireRole(actor, ["editor", "admin"]);
-          return sendJson(response, 200, { data: await service.cancelDraft(actor, id) }, corsHeaders);
-        }
-        if (request.method === "POST" && action === "submit") {
-          requireRole(actor, ["editor", "admin"]);
-          return sendJson(response, 200, { data: await service.submitDraft(actor, id) }, corsHeaders);
-        }
-        if (request.method === "POST" && action === "review") {
-          requireRole(actor, ["reviewer", "admin"]);
-          return sendJson(response, 200, { data: await service.reviewDraft(actor, id, await readJson(request)) }, corsHeaders);
-        }
-      }
-      return sendJson(response, 404, { error: "not_found" }, corsHeaders);
+      return send(404, { error: "not_found" });
     } catch (error) {
-      if (error instanceof AdminServiceError) return sendJson(response, error.status, { error: error.code, message: error.message, details: error.details }, corsHeaders);
+      if (error instanceof AdminServiceError) {
+        return sendJson(response, error.status, { error: error.code, message: error.message, details: error.details }, corsHeaders);
+      }
       console.error("admin_api_error", error instanceof Error ? error.message : String(error));
       return sendJson(response, 500, { error: "internal_error" }, corsHeaders);
     }
   };
 }
 
-const authenticate = createSsoAuthenticator();
-const orm = await createOrm();
+const registry = await loadRegistry();
+const orm = await createOrm({ registry });
 await orm.migrator.up();
-const service = createAdminService({ orm, repoRoot });
-const server = http.createServer(handler(service, authenticate));
+
+const authenticate = createSsoAuthenticator(process.env, {
+  resolveRoles: async (email) => {
+    const em = orm.em.fork();
+    const user = await em.findOne(AdminUser, { email });
+    return user ? [user.role] : [];
+  },
+});
+
+const ctx = { orm, repoRoot, env: process.env, authenticate };
+const routes = registry.collectRoutes(ctx);
+const server = http.createServer(createHandler({ routes, authenticate }));
 const host = process.env.MFTL_ADMIN_HOST || "127.0.0.1";
 const port = Number(process.env.MFTL_ADMIN_PORT || 8787);
-server.listen(port, host, () => console.log(`MFTL admin API listening on ${host}:${port}`));
+server.listen(port, host, () =>
+  console.log(`MFTL admin API listening on ${host}:${port} (addons: ${registry.order.join(", ")})`)
+);
 
 async function shutdown() {
   server.close(async () => {

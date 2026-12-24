@@ -40,6 +40,25 @@ The SSO proxy supplies an identity, email, group list, and a shared proxy token.
 
 MFTL does not manage passwords or team accounts. The API refuses to start without `MFTL_SSO_PROXY_TOKEN`; do not expose the API directly to the public network. The proxy must strip client-provided copies of the configured identity headers and inject its own authenticated values together with the shared token.
 
+## First-run onboarding
+
+When the database has no admin, `/admin` shows a setup panel instead of the workspace. The deployer sets `MFTL_BOOTSTRAP_TOKEN`; an SSO-authenticated visitor enters that token once, the identity is persisted in the `admin_user` table with role `admin`, an `onboarding.completed` audit event is written, and the flow closes. Later attempts return `setup_already_done`. Without `MFTL_BOOTSTRAP_TOKEN` the complete endpoint fails closed with `setup_not_configured`.
+
+Role resolution combines the SSO group map with the persisted admin row, so the first admin does not depend on group configuration. Authentication validates only the proxy token and identity headers; each route enforces its own role requirement.
+
+## Addon architecture
+
+Admin capabilities are Odoo-style addons under `apps/admin-api/src/addons/`. Each addon folder contains an `addon.json` manifest (`name`, `version`, `depends`), its entities, optional migrations, and a `routes(ctx)` export:
+
+```text
+base               depends: []            AdminUser, AdminAuditEvent, session, onboarding, audit
+corpus-snapshot    depends: [base]        CanonicalSnapshot, schema-gated import, GET /objects
+draft-review       depends: [base, corpus-snapshot]   AdminDraft, CRUD and review routes
+json-export        depends: [draft-review, corpus-snapshot]   approved bundle export
+```
+
+`src/registry.mjs` validates manifests (folder equals `name`, known `depends`, no cycles), sorts addons topologically, and collects their entities, migrations, and routes. `src/orm.mjs` configures MikroORM from the registry; the original root migration stays in the migrations list for history, and each addon owns its new migrations. To add a capability, create a new addon folder with a manifest, entities, and routes, then declare its dependencies.
+
 ## Local operation
 
 The root workspace commands are:
@@ -49,7 +68,11 @@ npm run admin:db:migrate
 npm run admin:import:dry-run
 npm run admin:import:apply
 npm run admin:dev
+npm run admin:smoke
+npm run admin:dev:proxy
 ```
+
+`admin:dev` runs the API on `127.0.0.1:8787`. `admin:dev:proxy` runs a loopback-only development proxy on `127.0.0.1:8788` that injects SSO headers the way the real proxy would; point `VITE_ADMIN_API_BASE=http://127.0.0.1:8788` in `apps/web/.env.development.local` to exercise the full admin UI locally. Never run the development proxy outside a developer machine.
 
 Run `admin:import:apply` only after reviewing the dry-run counts and schema errors. It inserts immutable snapshot rows and does not modify the JSON source files. The default database is `var/admin/mftl-admin.sqlite`, which is ignored by Git. Set `MFTL_ADMIN_DB_PATH` to the mounted persistent volume path on a server.
 

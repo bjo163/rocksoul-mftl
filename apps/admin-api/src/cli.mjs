@@ -1,5 +1,6 @@
-import { repoRoot, createOrm } from "./orm.mjs";
-import { scanBaseline, importBaseline } from "./services/baseline-import.mjs";
+import { loadRegistry } from "./registry.mjs";
+import { createOrm, repoRoot } from "./orm.mjs";
+import { scanBaseline, importBaseline } from "./addons/corpus-snapshot/import.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -10,7 +11,8 @@ try {
     if (scan.errors.length) process.exitCode = 1;
     if (args.includes("--dry-run")) process.exit(0);
     if (!args.includes("--apply")) throw new Error("Import is non-writing by default. Pass --apply to store immutable snapshots in SQLite.");
-    const orm = await createOrm();
+    const registry = await loadRegistry();
+    const orm = await createOrm({ registry });
     try {
       await orm.migrator.up();
       const result = await importBaseline(orm, scan);
@@ -19,12 +21,13 @@ try {
       await orm.close(true);
     }
   } else if (command === "migrate") {
-    const orm = await createOrm();
+    const registry = await loadRegistry();
+    const orm = await createOrm({ registry });
     try {
       await orm.migrator.up();
       const connection = orm.em.getConnection();
       const rows = await connection.execute("select name from sqlite_master where type='table' order by name");
-      console.log(JSON.stringify({ status: "migrations_applied", tables: rows.map((row) => row.name) }, null, 2));
+      console.log(JSON.stringify({ status: "migrations_applied", addons: registry.order, tables: rows.map((row) => row.name) }, null, 2));
     } finally {
       await orm.close(true);
     }
