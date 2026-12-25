@@ -32,6 +32,7 @@ function localErrors(definition) {
       }
       if (!FIELD_TYPES.has(field.type)) errors.push(`field ${key} has unknown type "${field.type}"`);
       if (field.prop !== undefined && typeof field.prop !== "string") errors.push(`field ${key} prop must be a string`);
+      if (field.normalize !== undefined && typeof field.normalize !== "function") errors.push(`field ${key} normalize must be a function`);
       if (field.pattern !== undefined && typeof field.pattern !== "string") errors.push(`field ${key} pattern must be a string`);
       if (field.required !== undefined && typeof field.required !== "boolean") errors.push(`field ${key} required must be a boolean`);
       if (field.readonly !== undefined && typeof field.readonly !== "boolean") errors.push(`field ${key} readonly must be a boolean`);

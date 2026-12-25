@@ -18,6 +18,9 @@ export function useRecordSearch(records: CorpusRecord[] | undefined, query: stri
         record.region ?? "",
         record.detail.tradition ?? "",
         record.detail.summary ?? "",
+        ...record.detail.entities.map((entity) => `${entity.id} ${entity.name} ${entity.entity_type ?? ""}`),
+        ...record.detail.claims.map((claim) => `${claim.id} ${claim.subject ?? ""} ${claim.predicate ?? ""} ${claim.object ?? ""} ${claim.notes ?? ""}`),
+        ...record.detail.sources.map((source) => `${source.id} ${source.title} ${source.author ?? ""} ${source.source_type ?? ""}`),
       ]
         .join(" ")
         .toLowerCase();

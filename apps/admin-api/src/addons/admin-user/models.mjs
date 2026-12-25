@@ -8,8 +8,18 @@ export const AdminUserModel = defineModel({
   entity: AdminUser,
   fields: {
     id: { type: "string", readonly: true },
-    email: { type: "string", required: true, unique: true },
-    subject: { type: "string", required: true },
+    email: {
+      type: "string",
+      required: true,
+      unique: true,
+      pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      normalize: (value) => (typeof value === "string" ? value.trim().toLowerCase() : value),
+    },
+    subject: {
+      type: "string",
+      required: true,
+      normalize: (value) => (typeof value === "string" ? value.trim() : value),
+    },
     role: { type: "selection", required: true, options: ["admin", "reviewer", "editor"] },
     createdAt: { type: "datetime", readonly: true },
   },
@@ -19,10 +29,11 @@ export const AdminUserModel = defineModel({
     admin: ["create", "read", "write", "unlink"],
   },
   canUpdate: (current, incoming, actor) => {
-    if (current.email !== actor.email) return true;
-    if (incoming.email !== undefined && incoming.email !== actor.email) return false;
+    const actorEmail = actor.email.trim().toLowerCase();
+    if (current.email.toLowerCase() !== actorEmail) return true;
+    if (incoming.email !== undefined && String(incoming.email).trim().toLowerCase() !== actorEmail) return false;
     if (incoming.role !== undefined && current.role === "admin" && incoming.role !== "admin") return false;
     return true;
   },
-  canUnlink: (record, actor) => record.email !== actor.email,
+  canUnlink: (record, actor) => record.email.toLowerCase() !== actor.email.trim().toLowerCase(),
 });

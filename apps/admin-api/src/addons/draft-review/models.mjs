@@ -13,7 +13,7 @@ export const AdminDraftModel = defineModel({
     kind: { type: "selection", required: true, options: ["records", "candidates", "objects", "entities", "claims", "sources", "evidence", "drift", "benchmarks"] },
     objectId: { type: "string", required: true },
     operation: { type: "selection", required: true, options: ["create", "update", "archive"] },
-    status: { type: "selection", required: true, options: ["draft", "in_review", "approved", "rejected", "cancelled"] },
+    status: { type: "selection", required: true, options: ["draft", "in_review", "approved", "exported", "rejected", "cancelled"] },
     baseHash: { type: "string" },
     payload: { type: "json", prop: "payloadJson" },
     version: { type: "integer", required: true },

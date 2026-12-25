@@ -54,8 +54,8 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
 
   async function createDraft(actor, input) {
     const { kind, objectId, operation, payload, baseHash = null } = input ?? {};
-    if (!DATASETS[kind] || typeof objectId !== "string" || !objectId.trim() || !DRAFT_OPERATIONS.includes(operation)) {
-      throw new AdminServiceError(400, "invalid_draft", "kind, objectId, and a supported operation are required.");
+    if (!DATASETS[kind] || typeof objectId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(objectId.trim()) || !DRAFT_OPERATIONS.includes(operation)) {
+      throw new AdminServiceError(400, "invalid_draft", "kind, a safe objectId, and a supported operation are required.");
     }
     if (operation !== "archive") validateObject(validators, kind, objectId, payload);
     const objectKey = `${kind}:${objectId}`;
@@ -100,7 +100,7 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     if (!draft) throw new AdminServiceError(404, "draft_not_found", "Draft not found.");
     if (!["draft", "rejected"].includes(draft.status)) throw new AdminServiceError(409, "draft_locked", `Draft status ${draft.status} cannot be edited.`);
     if (input?.expectedVersion !== draft.version) throw new AdminServiceError(409, "version_conflict", "Draft has changed. Refresh before saving.", { currentVersion: draft.version });
-    validateObject(validators, draft.kind, draft.objectId, input.payload);
+    if (draft.operation !== "archive") validateObject(validators, draft.kind, draft.objectId, input.payload);
     draft.payloadJson = JSON.stringify(input.payload);
     draft.status = "draft";
     draft.reviewBy = null;

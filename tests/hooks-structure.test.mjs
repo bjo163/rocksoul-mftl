@@ -23,5 +23,6 @@ test("Data hooks files exist and implement AbortController / reactive states", (
 
   const searchContent = fs.readFileSync(useRecordSearchPath, "utf8");
   assert.ok(searchContent.includes("useRecordSearch"), "must export useRecordSearch");
+  assert.ok(searchContent.includes("detail.claims") && searchContent.includes("detail.sources") && searchContent.includes("detail.entities"), "useRecordSearch must index claims, sources, and entities");
 });
 

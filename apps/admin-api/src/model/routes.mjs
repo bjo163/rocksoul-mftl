@@ -13,7 +13,7 @@ export function createModelRoutes(ctx) {
     {
       method: "GET",
       path: "/api/admin/models/:model",
-      handler: identityOnly(ctx, (actor, frame) => frame.send(200, { data: crud.metadata(frame.params.model) })),
+      handler: identityOnly(ctx, (actor, frame) => frame.send(200, { data: crud.metadata(frame.params.model, actor) })),
     },
     {
       method: "GET",

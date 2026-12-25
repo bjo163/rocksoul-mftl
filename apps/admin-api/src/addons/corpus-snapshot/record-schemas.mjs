@@ -11,7 +11,7 @@ export const DATASETS = Object.freeze({
 });
 
 export const DRAFT_OPERATIONS = Object.freeze(["create", "update", "archive"]);
-export const DRAFT_STATUSES = Object.freeze(["draft", "in_review", "approved", "rejected", "cancelled"]);
+export const DRAFT_STATUSES = Object.freeze(["draft", "in_review", "approved", "exported", "rejected", "cancelled"]);
 
 export function relativeFile(kind, objectId) {
   const dataset = DATASETS[kind];

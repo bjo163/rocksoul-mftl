@@ -168,6 +168,24 @@ try {
   assert.equal(bundle.files[0].payload.notes, "Updated by admin smoke test.");
   assert.equal(bundle.files[0].baseHash, target.sha256);
 
+  const exportedDraft = await drafts.getDraft(draft.id);
+  assert.equal(exportedDraft.status, "exported", "exported draft transitions to exported status");
+
+  const followupDraft = await drafts.createDraft(editor, {
+    kind: "claims",
+    objectId: "CLAIM-MES-INANA-001",
+    operation: "update",
+    baseHash: target.sha256,
+    payload: { ...target.payload, notes: "Follow-up after export." },
+  });
+  await drafts.cancelDraft(editor, followupDraft.id);
+
+  await assert.rejects(
+    () => drafts.createDraft(editor, { kind: "claims", objectId: "../escape", operation: "archive" }),
+    (error) => error instanceof AdminServiceError && error.code === "invalid_draft",
+    "unsafe objectId with path traversal is rejected"
+  );
+
   const audits = await listAudit(orm, 50);
   const actions = audits.map((event) => event.action);
   for (const expected of ["onboarding.completed", "draft.created", "draft.submitted", "draft.rejected", "draft.updated", "draft.approved", "export.generated"]) {
@@ -254,13 +272,15 @@ try {
     (error) => error instanceof AdminServiceError && error.code === "unlink_forbidden",
     "admin cannot unlink self"
   );
-  const secondAdmin = await crud.create("admin_user", adminActor, { email: "second@example.com", subject: "second@example.com", role: "editor" });
+  const secondAdmin = await crud.create("admin_user", adminActor, { email: "Second@Example.COM", subject: "second@example.com", role: "editor" });
+  assert.equal(secondAdmin.email, "second@example.com", "admin_user email is normalized to lowercase");
   const promoted = await crud.update("admin_user", adminActor, secondAdmin.id, { role: "reviewer" });
   assert.equal(promoted.role, "reviewer", "other admin records can be updated");
   await crud.unlink("admin_user", adminActor, secondAdmin.id);
 
-  // Task model: defaults, optimistic lock, m2o reference.
-  const task = await crud.create("admin_task", editor, { title: "Review Inana draft" });
+  // Task model: defaults, datetime coercion, optimistic lock, m2o reference.
+  const task = await crud.create("admin_task", editor, { title: "Review Inana draft", dueAt: "2026-12-30T10:00:00Z" });
+  assert.equal(task.dueAt, "2026-12-30T10:00:00.000Z", "datetime field is coerced and serialized");
   assert.equal(task.status, "open", "task status default applies");
   assert.equal(task.priority, "p1", "task priority default applies");
   assert.equal(task.version, 1, "task starts at version 1");
@@ -359,6 +379,8 @@ try {
     assert.equal(response.status, 201, "editor can create tasks over HTTP");
     response = await call("/api/admin/models/admin_setting/records", { headers: editorHeaders, method: "POST", body: { key: "blocked", value: "x" } });
     assert.equal(response.status, 403, "editor cannot create settings over HTTP");
+    response = await call("/api/admin/models/admin_audit_event", { headers: editorHeaders });
+    assert.equal(response.status, 403, "editor cannot inspect metadata for models without read permission");
     response = await call("/api/admin/models/does_not_exist");
     assert.equal(response.status, 404, "unknown model returns 404");
     response = await call("/api/admin/ui-translations/export", { method: "POST", body: {} });

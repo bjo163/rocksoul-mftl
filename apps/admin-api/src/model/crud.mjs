@@ -38,11 +38,23 @@ function toEntityData(model, data) {
       let val = data[key];
       if (field.type === "json" && val !== null && typeof val === "object") {
         val = JSON.stringify(val);
+      } else if (field.type === "datetime" && typeof val === "string") {
+        val = new Date(val);
       }
       entityData[prop] = val;
     }
   }
   return entityData;
+}
+
+function normalizeFields(model, data) {
+  const out = { ...data };
+  for (const [key, field] of Object.entries(model.fields)) {
+    if (key in out && typeof field.normalize === "function" && out[key] !== undefined && out[key] !== null) {
+      out[key] = field.normalize(out[key]);
+    }
+  }
+  return out;
 }
 
 function splitInput(model, input, { forUpdate = false } = {}) {
@@ -129,20 +141,23 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
   }
 
   function listModels(actor) {
-    return registry.models.map((model) => ({
-      name: model.name,
-      label: model.label,
-      description: model.description ?? null,
-      readOnly: Boolean(model.readOnly),
-      optimisticLock: Boolean(model.optimisticLock),
-      fields: model.fields,
-      access: model.access,
-      canRead: canAccess(model, actor, "read"),
-    }));
+    return registry.models
+      .filter((model) => canAccess(model, actor, "read"))
+      .map((model) => ({
+        name: model.name,
+        label: model.label,
+        description: model.description ?? null,
+        readOnly: Boolean(model.readOnly),
+        optimisticLock: Boolean(model.optimisticLock),
+        fields: model.fields,
+        access: model.access,
+        canRead: true,
+      }));
   }
 
-  function metadata(modelName) {
+  function metadata(modelName, actor) {
     const model = requireModel(modelName);
+    if (actor) requireBit(model, actor, "read");
     return {
       name: model.name,
       label: model.label,
@@ -205,7 +220,7 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
   async function create(modelName, actor, input) {
     const model = requireModel(modelName);
     requireBit(model, actor, "create");
-    const data = splitInput(model, { ...(input ?? {}) });
+    const data = normalizeFields(model, splitInput(model, { ...(input ?? {}) }));
     applyAutoFields(model, actor, data, { isCreate: true });
     await validateIncoming(model, data);
 
@@ -240,7 +255,7 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
       }
     }
 
-    const incoming = splitInput(model, payload, { forUpdate: true });
+    const incoming = normalizeFields(model, splitInput(model, payload, { forUpdate: true }));
     if (Object.keys(incoming).length === 0) throw new AdminServiceError(400, "empty_update", "No writable fields provided.");
 
     if (typeof model.canUpdate === "function" && model.canUpdate(current, incoming, actor) === false) {

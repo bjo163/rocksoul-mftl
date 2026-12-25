@@ -19,7 +19,7 @@ export interface AdminDraft {
   kind: string;
   objectId: string;
   operation: "create" | "update" | "archive";
-  status: "draft" | "in_review" | "approved" | "rejected" | "cancelled";
+  status: "draft" | "in_review" | "approved" | "exported" | "rejected" | "cancelled";
   baseHash: string | null;
   payload: Record<string, unknown>;
   version: number;

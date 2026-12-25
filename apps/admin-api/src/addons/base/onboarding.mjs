@@ -26,22 +26,30 @@ export function createOnboardingService({ orm, env = process.env, now = () => ne
       throw new AdminServiceError(403, "invalid_bootstrap_token", "The bootstrap token is invalid.");
     }
 
-    const em = orm.em.fork();
-    const existing = await em.findOne(AdminUser, { role: "admin" });
-    if (existing) throw new AdminServiceError(409, "setup_already_done", "An admin already exists.");
+    return orm.em.transactional(async (em) => {
+      const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+      if (existingAdmin) throw new AdminServiceError(409, "setup_already_done", "An admin already exists.");
 
-    const timestamp = now();
-    em.persist(em.create(AdminUser, {
-      id: randomUUID(),
-      email: actor.email,
-      subject: actor.subject,
-      role: "admin",
-      createdAt: timestamp,
-    }));
-    audit(em, actor.email, "onboarding.completed", null, null, { subject: actor.subject }, timestamp);
-    await em.flush();
+      const timestamp = now();
+      const normalizedEmail = actor.email.trim().toLowerCase();
+      const existingUser = await em.findOne(AdminUser, { email: normalizedEmail });
+      if (existingUser) {
+        existingUser.role = "admin";
+        existingUser.subject = actor.subject;
+      } else {
+        em.persist(em.create(AdminUser, {
+          id: randomUUID(),
+          email: normalizedEmail,
+          subject: actor.subject,
+          role: "admin",
+          createdAt: timestamp,
+        }));
+      }
+      audit(em, normalizedEmail, "onboarding.completed", null, null, { subject: actor.subject }, timestamp);
+      await em.flush();
 
-    return { ...actor, roles: [...new Set([...actor.roles, "admin"])] };
+      return { ...actor, email: normalizedEmail, roles: [...new Set([...actor.roles, "admin"])] };
+    });
   }
 
   return { status, complete };

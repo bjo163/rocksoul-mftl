@@ -26,7 +26,7 @@ export function createExportService({ orm, now = () => new Date() }) {
         archiveProposals.push({
           kind: draft.kind,
           objectId: draft.objectId,
-          sourcePath: relativeFile(draft.kind, draft.objectId),
+          sourcePath: snapshot?.sourcePath ?? relativeFile(draft.kind, draft.objectId),
           note: draft.reviewNote,
           draftId: draft.id,
         });
@@ -34,7 +34,7 @@ export function createExportService({ orm, now = () => new Date() }) {
         files.push({
           kind: draft.kind,
           objectId: draft.objectId,
-          path: relativeFile(draft.kind, draft.objectId),
+          path: snapshot?.sourcePath ?? relativeFile(draft.kind, draft.objectId),
           payload: JSON.parse(draft.payloadJson),
           baseHash: draft.baseHash,
           operation: draft.operation,
@@ -42,9 +42,17 @@ export function createExportService({ orm, now = () => new Date() }) {
       }
     }
 
+    const timestamp = now();
+    for (const draft of drafts) {
+      draft.status = "exported";
+      draft.version += 1;
+      draft.updatedBy = actor.email;
+      draft.updatedAt = timestamp;
+    }
+
     const output = {
       format: "mftl-admin-json-export.v1",
-      generatedAt: now().toISOString(),
+      generatedAt: timestamp.toISOString(),
       generatedBy: actor.email,
       files,
       archiveProposals,
@@ -53,7 +61,7 @@ export function createExportService({ orm, now = () => new Date() }) {
       draftIds: drafts.map((draft) => draft.id),
       fileCount: files.length,
       archiveProposalCount: archiveProposals.length,
-    }, now());
+    }, timestamp);
     await em.flush();
     return output;
   }
