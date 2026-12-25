@@ -2,7 +2,7 @@
   "api_version": "v1",
   "service": "rocksoul-mftl",
   "domain": "STORY",
-  "generated_at": "2026-12-24T21:06:14.341Z",
+  "generated_at": "2026-12-25T07:23:01.370Z",
   "ownership": "MFTL exposes canonical STORY-domain records. Cross-domain relationships belong to rocksoul-correlation.",
   "endpoints": [
     "records",

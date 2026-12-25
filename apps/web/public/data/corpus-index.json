@@ -1,6 +1,6 @@
 {
   "schema_version": "corpus-index.v0.5",
-  "generated_at": "2026-12-24T21:06:13.241Z",
+  "generated_at": "2026-12-25T07:23:00.216Z",
   "counts": {
     "canonical_records": 2,
     "candidates": 16,
@@ -754,91 +754,91 @@
           "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
           "label": "Temple Destruction Prediction in Mark 13:2",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "research_run",
           "id": "MYTH-JERUSALEM-TEMPLE-DESTRUCTION-PROPHECY-000001",
           "label": "Temple Destruction Prediction in Mark 13:2",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "source",
           "id": "SOURCE-CAMBRIDGE-MARK-DATE",
           "label": "The Date of the Markan Gospel",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "source",
           "id": "SOURCE-MET-JERUSALEM-70",
           "label": "The World between Empires: Art and Identity in the Ancient Middle East — Judaea",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "source",
           "id": "SOURCE-RGBL-SBLGNT-MARK-13-2",
           "label": "RGBL SBLGNT v1.2 — Mark 13:2",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "source",
           "id": "SOURCE-RGBL-WEB-MARK-13-2",
           "label": "RGBL World English Bible Classic 2020 — Mark 13:2",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "claim",
           "id": "CLAIM-JERUSALEM-MARK13-001",
           "label": "contains_prediction",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "claim",
           "id": "CLAIM-JERUSALEM-MARK13-002",
           "label": "is_associated_with_historical_event",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "claim",
           "id": "CLAIM-JERUSALEM-MARK13-003",
           "label": "composition_date_relative_to_70_CE",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-JERUSALEM-MARK13-001",
           "label": "RGBL's canonical SBLGNT record preserves Mark 13:2 in Greek and targets the exact passage ID.",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-JERUSALEM-MARK13-002",
           "label": "RGBL's World English Bible Classic 2020 expression independently exposes the same verse reference in English.",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-JERUSALEM-MARK13-003",
           "label": "Metropolitan Museum scholarship independently describes Titus's 70 CE siege ending in the sack of Jerusalem and destruction of the Temple.",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "evidence",
           "id": "EVIDENCE-JERUSALEM-MARK13-004",
           "label": "Academic discussion places the common dating debate for Mark around the 65–75 CE period and explicitly treats the 70 CE destruction as central to the chronology question.",
           "date": "2026-09-07T21:28:21Z",
-          "age_days": 107
+          "age_days": 108
         },
         {
           "type": "candidate",

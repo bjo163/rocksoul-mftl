@@ -51,13 +51,17 @@ Role resolution combines the SSO group map with the persisted admin row, so the 
 Admin capabilities are Odoo-style addons under `apps/admin-api/src/addons/`. Each addon folder contains an `addon.json` manifest (`name`, `version`, `depends`), its entities, optional migrations, and a `routes(ctx)` export:
 
 ```text
-base               depends: []            AdminUser, AdminAuditEvent, session, onboarding, audit
-corpus-snapshot    depends: [base]        CanonicalSnapshot, schema-gated import, GET /objects
+base               depends: []                        AdminUser, AdminAuditEvent, session, onboarding, audit
+admin-user         depends: [base]                    admin_user generic model with self-protection guards
+corpus-snapshot    depends: [base]                    CanonicalSnapshot, schema-gated import, GET /objects
 draft-review       depends: [base, corpus-snapshot]   AdminDraft, CRUD and review routes
 json-export        depends: [draft-review, corpus-snapshot]   approved bundle export
+settings           depends: [base]                    admin_setting key-value workspace configuration
+task               depends: [base, draft-review]      admin_task team operations linked to drafts
+ui-translation     depends: [base]                    ui_translation terms and POST /ui-translations/export
 ```
 
-`src/registry.mjs` validates manifests (folder equals `name`, known `depends`, no cycles), sorts addons topologically, and collects their entities, migrations, and routes. `src/orm.mjs` configures MikroORM from the registry; the original root migration stays in the migrations list for history, and each addon owns its new migrations. To add a capability, create a new addon folder with a manifest, entities, and routes, then declare its dependencies.
+`src/registry.mjs` validates manifests (folder equals `name`, known `depends`, no cycles), sorts addons topologically, and collects their entities, migrations, models, and routes. `src/model/` serves metadata, paginated list/search/sort, validation, ACL checks, optimistic locking, and field-diff audit logging under `/api/admin/models`, while `/admin` includes an **ERP Models** tab (`ModelExplorer`) generated from those definitions. `src/orm.mjs` configures MikroORM from the registry; the original root migration stays in the migrations list for history, and each addon owns its new migrations. To add a capability, create a new addon folder with a manifest, entities, models, and routes, then declare its dependencies.
 
 ## Local operation
 

@@ -56,16 +56,64 @@ export interface AdminExport {
   archiveProposals: Array<{ kind: string; objectId: string; sourcePath: string; note: string | null; draftId: string }>;
 }
 
+export type AdminFieldType = "string" | "text" | "integer" | "float" | "boolean" | "datetime" | "json" | "selection" | "m2o";
+export type AdminAccessBit = "create" | "read" | "write" | "unlink";
+
+export interface AdminFieldMeta {
+  type: AdminFieldType;
+  prop: string;
+  required: boolean;
+  readonly: boolean;
+  unique: boolean;
+  default?: unknown;
+  options?: string[];
+  ref?: string;
+  min?: number;
+  max?: number;
+  maxLength?: number;
+  pattern?: string;
+}
+
+export interface AdminModelMeta {
+  name: string;
+  label: string;
+  description: string | null;
+  readOnly: boolean;
+  optimisticLock: boolean;
+  fields: Record<string, AdminFieldMeta>;
+  access: Partial<Record<"editor" | "reviewer" | "admin", AdminAccessBit[]>>;
+  canRead?: boolean;
+}
+
+export interface AdminModelRecordPage {
+  data: Array<Record<string, unknown>>;
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface UiTranslationExport {
+  format: string;
+  generatedAt: string;
+  generatedBy: string;
+  entries: Array<{ key: string; locale: string; value: string }>;
+}
+
 const API_BASE = (import.meta.env.VITE_ADMIN_API_BASE || "http://127.0.0.1:8787").replace(/\/$/, "");
 
 export class AdminApiError extends Error {
-  constructor(message: string, public readonly status: number, public readonly code: string) {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code: string,
+    public readonly details?: unknown
+  ) {
     super(message);
     this.name = "AdminApiError";
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function requestRaw<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
@@ -74,8 +122,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("json")) throw new AdminApiError("Admin API did not return JSON.", response.status, "invalid_response");
   const payload = await response.json();
-  if (!response.ok) throw new AdminApiError(payload.message || payload.error || `HTTP ${response.status}`, response.status, payload.error || "request_failed");
-  return payload.data as T;
+  if (!response.ok) {
+    throw new AdminApiError(payload.message || payload.error || `HTTP ${response.status}`, response.status, payload.error || "request_failed", payload.details);
+  }
+  return payload as T;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const payload = await requestRaw<{ data: T }>(path, init);
+  return payload.data;
 }
 
 export const adminApi = {
@@ -101,4 +156,21 @@ export const adminApi = {
     request<AdminDraft>(`/api/admin/drafts/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify({ decision, note }) }),
   cancelDraft: (id: string) => request<AdminDraft>(`/api/admin/drafts/${encodeURIComponent(id)}`, { method: "DELETE" }),
   exportApproved: () => request<AdminExport>("/api/admin/export", { method: "POST", body: "{}" }),
+  models: () => request<AdminModelMeta[]>("/api/admin/models"),
+  modelRecords: (model: string, params: { q?: string; sort?: string; limit?: number; offset?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (params.q) query.set("q", params.q);
+    if (params.sort) query.set("sort", params.sort);
+    if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.offset !== undefined) query.set("offset", String(params.offset));
+    const queryString = query.toString();
+    return requestRaw<AdminModelRecordPage>(`/api/admin/models/${encodeURIComponent(model)}/records${queryString ? `?${queryString}` : ""}`);
+  },
+  createModelRecord: (model: string, body: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/api/admin/models/${encodeURIComponent(model)}/records`, { method: "POST", body: JSON.stringify(body) }),
+  updateModelRecord: (model: string, id: string, body: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/api/admin/models/${encodeURIComponent(model)}/records/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(body) }),
+  deleteModelRecord: (model: string, id: string) =>
+    request<{ id: string; unlinked: boolean }>(`/api/admin/models/${encodeURIComponent(model)}/records/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  exportTranslations: () => request<UiTranslationExport>("/api/admin/ui-translations/export", { method: "POST", body: "{}" }),
 };

@@ -6,6 +6,7 @@ import { Textarea } from "@rocksoul/ui/components/ui/textarea";
 import "./admin.css";
 import { adminApi, AdminApiError, type AdminAuditEvent, type AdminDraft, type AdminObject, type AdminSession } from "./client";
 import { ADMIN_TRANSLATIONS } from "./i18n";
+import { ModelExplorer } from "./ModelExplorer";
 import { LanguageSwitcher, useLocale } from "../i18n/locale";
 
 type SelectedItem = { type: "object"; value: AdminObject } | { type: "draft"; value: AdminDraft } | null;
@@ -59,7 +60,8 @@ export function AdminApp() {
   const [drafts, setDrafts] = useState<AdminDraft[]>([]);
   const [audit, setAudit] = useState<AdminAuditEvent[]>([]);
   const [selected, setSelected] = useState<SelectedItem>(null);
-  const [tab, setTab] = useState<"objects" | "drafts" | "audit">("objects");
+  const [tab, setTab] = useState<"objects" | "drafts" | "models" | "audit">("objects");
+  const [modelCount, setModelCount] = useState(0);
   const [kind, setKind] = useState("");
   const [search, setSearch] = useState("");
   const [operation, setOperation] = useState<"create" | "update" | "archive">("update");
@@ -90,19 +92,23 @@ export function AdminApp() {
         setObjects([]);
         setDrafts([]);
         setAudit([]);
+        setModelCount(0);
         setSelected(null);
         if (!setup.setupRequired && identity.roles.length === 0) setError(text.requestDenied);
         return;
       }
 
-      const [canonical, draftRows, auditRows] = await Promise.all([
+      const canReadAudit = identity.roles.some((role) => role === "reviewer" || role === "admin");
+      const [canonical, draftRows, auditRows, modelRows] = await Promise.all([
         adminApi.objects({ kind: kind || undefined, search: search || undefined }),
         adminApi.drafts(),
-        adminApi.audit(),
+        canReadAudit ? adminApi.audit() : Promise.resolve([]),
+        adminApi.models(),
       ]);
       setObjects(canonical);
       setDrafts(draftRows);
       setAudit(auditRows);
+      setModelCount(modelRows.length);
       setSelected((current) => {
         if (!current) return null;
         if (current.type === "draft") {
@@ -358,18 +364,23 @@ export function AdminApp() {
           <div className="admin-stats" aria-label={text.columns}>
             <div><strong>{objects.length}</strong><span>{text.snapshots}</span></div>
             <div><strong>{activeCount}</strong><span>{text.drafts}</span></div>
+            <div><strong>{modelCount}</strong><span>{text.modelsStat}</span></div>
             <div><strong>{audit.length}</strong><span>{text.audit}</span></div>
           </div>
           <div className="admin-toolbar">
             <div className="admin-tabs" role="tablist" aria-label={text.columns}>
               <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "objects"} onClick={() => setTab("objects")}>{text.snapshots}</Button>
               <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "drafts"} onClick={() => setTab("drafts")}>{text.drafts}</Button>
-              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>{text.audit}</Button>
+              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "models"} onClick={() => setTab("models")}>{text.modelsTab}</Button>
+              {isReviewer ? <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>{text.audit}</Button> : null}
             </div>
             <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => void exportApproved()} disabled={busy || !isReviewer}>{text.export}</Button>
           </div>
 
-          <div className="admin-workbench">
+          {tab === "models" ? (
+            <ModelExplorer session={session} text={text} onMutated={refresh} />
+          ) : (
+            <div className="admin-workbench">
             <section className="admin-list-panel" aria-label={text.columns}>
               {tab !== "audit" ? (
                 <div className="admin-filters">
@@ -486,6 +497,7 @@ export function AdminApp() {
               {!error && session && selected?.type === "object" && !editing ? <p className="admin-message muted">{text.readOnly}</p> : null}
             </section>
           </div>
+          )}
         </>
       ) : null}
     </main>
