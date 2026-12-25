@@ -1,3 +1,5 @@
+import { getStoredToken } from "../auth/authClient";
+
 export interface AdminSession {
   subject: string;
   email: string;
@@ -99,6 +101,45 @@ export interface UiTranslationExport {
   entries: Array<{ key: string; locale: string; value: string }>;
 }
 
+export interface MftlConfigFile {
+  schemaVersion?: string;
+  system: {
+    name?: string;
+    appName?: string;
+    environment: "development" | "staging" | "production" | string;
+    domain: string;
+    maintenanceMode: boolean;
+  };
+  security: {
+    allowSelfRegistration: boolean;
+    defaultUserRole: "admin" | "reviewer" | "editor" | string;
+    passwordMinLength: number;
+    sessionTtlHours: number;
+    tokenHeader?: string;
+  };
+  localization: {
+    defaultLocale: "id" | "en" | string;
+    supportedLocales: string[];
+    fallbackLocale?: string;
+  };
+  branding: {
+    appName?: string;
+    applicationTitle?: string;
+    tagline: string;
+    theme?: "auto" | "dark" | "light" | string;
+    themeMode?: "auto" | "dark" | "light" | string;
+    primaryColor?: string;
+    accentColor?: string;
+  };
+  api: {
+    maxBodyBytes?: number;
+    maxBodySize?: string;
+    corsOrigins?: string[];
+    corsAllowedOrigins?: string[];
+    rateLimitPerMinute: number;
+  };
+}
+
 const API_BASE = (import.meta.env.VITE_ADMIN_API_BASE || "http://127.0.0.1:8787").replace(/\/$/, "");
 
 export class AdminApiError extends Error {
@@ -114,10 +155,18 @@ export class AdminApiError extends Error {
 }
 
 async function requestRaw<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    ...(init.headers as Record<string, string> | undefined),
+  };
+  if (token && !headers["authorization"] && !headers["Authorization"]) {
+    headers["authorization"] = `Bearer ${token}`;
+  }
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
-    headers: { "content-type": "application/json", ...init.headers },
+    headers,
   });
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("json")) throw new AdminApiError("Admin API did not return JSON.", response.status, "invalid_response");
@@ -173,4 +222,22 @@ export const adminApi = {
   deleteModelRecord: (model: string, id: string) =>
     request<{ id: string; unlinked: boolean }>(`/api/admin/models/${encodeURIComponent(model)}/records/${encodeURIComponent(id)}`, { method: "DELETE" }),
   exportTranslations: () => request<UiTranslationExport>("/api/admin/ui-translations/export", { method: "POST", body: "{}" }),
+  getConfigFile: async (): Promise<MftlConfigFile> => {
+    const raw = await requestRaw<{ ok?: boolean; data?: MftlConfigFile; config?: MftlConfigFile }>("/api/admin/settings/config-file");
+    return (raw.data ?? raw.config) as MftlConfigFile;
+  },
+  saveConfigFile: async (config: MftlConfigFile | Record<string, unknown>): Promise<MftlConfigFile> => {
+    const raw = await requestRaw<{ ok?: boolean; data?: MftlConfigFile; config?: MftlConfigFile }>(
+      "/api/admin/settings/config-file",
+      { method: "PUT", body: JSON.stringify({ config }) }
+    );
+    return (raw.data ?? raw.config) as MftlConfigFile;
+  },
+  resetConfigFile: async (): Promise<MftlConfigFile> => {
+    const raw = await requestRaw<{ ok?: boolean; data?: MftlConfigFile; config?: MftlConfigFile }>(
+      "/api/admin/settings/config-file/reset",
+      { method: "POST", body: "{}" }
+    );
+    return (raw.data ?? raw.config) as MftlConfigFile;
+  },
 };

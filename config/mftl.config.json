@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "mftl.config.v1",
+  "system": {
+    "name": "MFTL Canonical Story Observatory",
+    "environment": "development",
+    "domain": "STORY",
+    "maintenanceMode": false
+  },
+  "security": {
+    "allowSelfRegistration": true,
+    "defaultUserRole": "editor",
+    "passwordMinLength": 8,
+    "sessionTtlHours": 24,
+    "tokenHeader": "x-mftl-proxy-token"
+  },
+  "localization": {
+    "defaultLocale": "id",
+    "supportedLocales": [
+      "id",
+      "en"
+    ],
+    "fallbackLocale": "id"
+  },
+  "branding": {
+    "appName": "MFTL Admin & Observatory",
+    "tagline": "Living Archive & Scholarly Observatory for the MFTL Tradition",
+    "theme": "auto",
+    "primaryColor": "#6366f1"
+  },
+  "api": {
+    "maxBodyBytes": 1048576,
+    "corsOrigins": [
+      "http://localhost:5173",
+      "http://127.0.0.1:5173"
+    ],
+    "rateLimitPerMinute": 120
+  }
+}

@@ -7,6 +7,8 @@ import "./admin.css";
 import { adminApi, AdminApiError, type AdminAuditEvent, type AdminDraft, type AdminObject, type AdminSession } from "./client";
 import { ADMIN_TRANSLATIONS } from "./i18n";
 import { ModelExplorer } from "./ModelExplorer";
+import { SettingsConfigView } from "./SettingsConfigView";
+import { useAuth } from "../auth/AuthContext";
 import { LanguageSwitcher, useLocale } from "../i18n/locale";
 
 type SelectedItem = { type: "object"; value: AdminObject } | { type: "draft"; value: AdminDraft } | null;
@@ -54,13 +56,16 @@ function downloadJson(value: unknown, filename: string) {
 
 export function AdminApp() {
   const { locale } = useLocale();
+  const { logout } = useAuth();
   const text = ADMIN_TRANSLATIONS[locale];
   const [session, setSession] = useState<AdminSession | null>(null);
   const [objects, setObjects] = useState<AdminObject[]>([]);
   const [drafts, setDrafts] = useState<AdminDraft[]>([]);
   const [audit, setAudit] = useState<AdminAuditEvent[]>([]);
   const [selected, setSelected] = useState<SelectedItem>(null);
-  const [tab, setTab] = useState<"objects" | "drafts" | "models" | "audit">("objects");
+  const [tab, setTab] = useState<"objects" | "drafts" | "models" | "audit" | "config">("objects");
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = React.useRef<HTMLDivElement>(null);
   const [modelCount, setModelCount] = useState(0);
   const [kind, setKind] = useState("");
   const [search, setSearch] = useState("");
@@ -131,6 +136,32 @@ export function AdminApp() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    setUserMenuOpen(false);
+    try {
+      await logout();
+    } finally {
+      window.history.pushState({}, "", "/login");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  };
+
+  const navigateToPath = (path: string) => {
+    setUserMenuOpen(false);
+    window.history.pushState({}, "", path);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
 
   const selectedDraft = selected?.type === "draft" ? selected.value : null;
   const isReviewer = Boolean(session?.roles.some((role) => role === "reviewer" || role === "admin"));
@@ -307,7 +338,89 @@ export function AdminApp() {
         <div className="admin-header-actions">
           <LanguageSwitcher />
           <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => void refresh()} disabled={busy || loading}>{text.refresh}</Button>
-          {session ? <div className="admin-identity"><strong>{session.email}</strong><small>{text.role}: {session.roles.join(", ")}</small></div> : null}
+          {session ? (
+            <div className="admin-user-menu-container" ref={userMenuRef}>
+              <button
+                type="button"
+                className="admin-user-trigger"
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+              >
+                <span className="admin-user-avatar" aria-hidden="true">
+                  {(session.subject || session.email || "AD").slice(0, 2).toUpperCase()}
+                </span>
+                <div style={{ display: "grid", textAlign: "left", gap: "2px" }}>
+                  <strong style={{ fontSize: "12px", lineHeight: 1.1 }}>{session.subject || session.email.split("@")[0]}</strong>
+                  <small style={{ fontSize: "10px", color: "#929696", fontFamily: '"IBM Plex Mono", monospace' }}>
+                    {session.roles[0]?.toUpperCase() || "USER"}
+                  </small>
+                </div>
+                <span aria-hidden="true" style={{ fontSize: "10px", color: "#929696", marginLeft: "4px" }}>▾</span>
+              </button>
+
+              {userMenuOpen ? (
+                <div className="admin-user-menu-dropdown" role="menu">
+                  <div className="admin-user-menu-head">
+                    <strong>{session.subject || session.email}</strong>
+                    <small>{session.email}</small>
+                    <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+                      {session.roles.map((r) => (
+                        <span key={r} className={`admin-user-role-badge role-${r}`}>
+                          {r === "admin" ? "Admin" : r === "reviewer" ? "Reviewer" : "Editor"}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="admin-user-menu-item"
+                    onClick={() => navigateToPath("/profile")}
+                  >
+                    <span>👤</span>
+                    <span>{text.myProfile}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="admin-user-menu-item"
+                    onClick={() => {
+                      setTab("config");
+                      setUserMenuOpen(false);
+                    }}
+                  >
+                    <span>⚙️</span>
+                    <span>{text.configTab}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="admin-user-menu-item"
+                    onClick={() => navigateToPath("/")}
+                  >
+                    <span>🏛️</span>
+                    <span>Observatory Publik</span>
+                  </button>
+
+                  <div className="admin-user-menu-divider" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="admin-user-menu-item logout"
+                    onClick={() => void handleLogout()}
+                  >
+                    <span>🚪</span>
+                    <span>{text.logout}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </header>
 
@@ -316,6 +429,26 @@ export function AdminApp() {
         <section className="admin-access-panel" role="alert">
           <h2>{text.accessDenied}</h2>
           <p>{error}</p>
+          <div className="admin-actions" style={{ marginTop: "12px" }}>
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              className="admin-button primary"
+              onClick={() => navigateToPath("/login")}
+            >
+              {locale === "en" ? "Sign in" : "Masuk ke Akun"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="admin-button secondary"
+              onClick={() => navigateToPath("/register")}
+            >
+              {locale === "en" ? "Create Account" : "Daftar Akun"}
+            </Button>
+          </div>
         </section>
       ) : null}
 
@@ -373,12 +506,15 @@ export function AdminApp() {
               <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "drafts"} onClick={() => setTab("drafts")}>{text.drafts}</Button>
               <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "models"} onClick={() => setTab("models")}>{text.modelsTab}</Button>
               {isReviewer ? <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>{text.audit}</Button> : null}
+              <Button type="button" variant="ghost" size="sm" role="tab" aria-selected={tab === "config"} onClick={() => setTab("config")}>{text.configTab}</Button>
             </div>
             <Button type="button" variant="secondary" size="sm" className="admin-button secondary" onClick={() => void exportApproved()} disabled={busy || !isReviewer}>{text.export}</Button>
           </div>
 
           {tab === "models" ? (
             <ModelExplorer session={session} text={text} onMutated={refresh} />
+          ) : tab === "config" ? (
+            <SettingsConfigView session={session} onSaved={refresh} />
           ) : (
             <div className="admin-workbench">
             <section className="admin-list-panel" aria-label={text.columns}>

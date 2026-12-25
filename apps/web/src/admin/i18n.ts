@@ -108,6 +108,11 @@ export const ADMIN_TRANSLATIONS = {
     modelUniqueViolation: "Kombinasi nilai unik sudah digunakan.",
     modelValidationFailed: "Validasi field gagal:",
     modelM2oNotFound: "Referensi relasi target tidak ditemukan.",
+    configTab: "Konfigurasi Sistem",
+    configTitle: "Konfigurasi Sistem (mftl.config.json)",
+    configSubtitle: "Kelola setelan server, keamanan akun, lokalisasi, branding, dan jaringan.",
+    myProfile: "Profil Saya",
+    logout: "Keluar",
   },
   en: {
     appName: "MFTL admin workspace",
@@ -218,5 +223,10 @@ export const ADMIN_TRANSLATIONS = {
     modelUniqueViolation: "A record with this unique value already exists.",
     modelValidationFailed: "Field validation failed:",
     modelM2oNotFound: "Referenced target record was not found.",
+    configTab: "System Config",
+    configTitle: "System Configuration (mftl.config.json)",
+    configSubtitle: "Manage system server settings, account security, localization, branding, and networking.",
+    myProfile: "My Profile",
+    logout: "Log Out",
   },
 } as const;

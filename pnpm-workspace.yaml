@@ -1,3 +1,6 @@
 packages:
   - apps/web
   - apps/admin-api
+
+allowBuilds:
+  "@rocksoul/ui@https://codeload.github.com/bjo163/rocksoul-ui/tar.gz/b2c6827140e9e694616974df1ad426e8bc151b9a": true

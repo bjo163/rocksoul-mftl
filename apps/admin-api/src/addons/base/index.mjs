@@ -9,4 +9,4 @@ export { routes } from "./routes.mjs";
 export { AdminServiceError } from "./errors.mjs";
 export { audit, listAudit } from "./audit.mjs";
 export { createOnboardingService } from "./onboarding.mjs";
-export { identityOnly, withRoles } from "./guards.mjs";
+export { identityOnly, withRoles, requireRole } from "./guards.mjs";

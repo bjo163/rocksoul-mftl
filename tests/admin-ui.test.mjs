@@ -32,7 +32,45 @@ test("Admin ERP ModelExplorer and bilingual dictionaries cover all model contrac
   assert.ok(explorerSource.includes("expectedVersion"), "ModelExplorer must send expectedVersion for optimistic locking");
 
   const i18nSource = fs.readFileSync(adminI18nPath, "utf8");
-  for (const key of ["modelsTab", "modelsStat", "modelNewRecord", "modelSave", "modelDelete", "modelExportTranslations"]) {
+  for (const key of ["modelsTab", "modelsStat", "modelNewRecord", "modelSave", "modelDelete", "modelExportTranslations", "configTab", "myProfile", "logout"]) {
     assert.ok(i18nSource.includes(`${key}:`), `admin i18n must define ${key}`);
   }
 });
+
+test("User Auth UI, SettingsConfigView, and config/mftl.config.json contracts", () => {
+  const root = process.cwd();
+  const authFiles = [
+    "apps/web/src/auth/types.ts",
+    "apps/web/src/auth/authClient.ts",
+    "apps/web/src/auth/AuthContext.tsx",
+    "apps/web/src/auth/LoginView.tsx",
+    "apps/web/src/auth/RegisterView.tsx",
+    "apps/web/src/auth/ForgotPasswordView.tsx",
+    "apps/web/src/auth/ProfileView.tsx",
+    "apps/web/src/auth/auth.css",
+    "apps/web/src/auth/index.ts",
+  ];
+  for (const rel of authFiles) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `${rel} must exist`);
+  }
+
+  const settingsViewPath = path.join(root, "apps/web/src/admin/SettingsConfigView.tsx");
+  assert.ok(fs.existsSync(settingsViewPath), "SettingsConfigView.tsx must exist");
+  const settingsSource = fs.readFileSync(settingsViewPath, "utf8");
+  assert.ok(settingsSource.includes("getConfigFile"), "SettingsConfigView must fetch config file");
+  assert.ok(settingsSource.includes("saveConfigFile"), "SettingsConfigView must save config file");
+  assert.ok(settingsSource.includes("resetConfigFile"), "SettingsConfigView must reset config file");
+
+  const appSource = fs.readFileSync(path.join(root, "apps/web/src/App.tsx"), "utf8");
+  for (const route of ["/login", "/register", "/forgot-password", "/profile", "/admin"]) {
+    assert.ok(appSource.includes(route), `App.tsx must handle route ${route}`);
+  }
+  assert.ok(appSource.includes("AuthProvider"), "App.tsx must wrap routes with AuthProvider");
+
+  const configPath = path.join(root, "config/mftl.config.json");
+  assert.ok(fs.existsSync(configPath), "config/mftl.config.json must exist");
+  const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  assert.equal(config.schemaVersion, "mftl.config.v1");
+  assert.ok(config.system && config.security && config.localization && config.branding && config.api);
+});
+

@@ -1,0 +1,6 @@
+{
+  "name": "auth",
+  "version": "0.1.0",
+  "depends": ["base"],
+  "description": "Local authentication, credentials, and session management."
+}

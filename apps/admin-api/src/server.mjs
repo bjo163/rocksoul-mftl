@@ -6,6 +6,7 @@ import { createSsoAuthenticator } from "./auth.mjs";
 import { createModelRoutes } from "./model/routes.mjs";
 import { AdminUser } from "./addons/base/entities.mjs";
 import { AdminServiceError } from "./addons/base/errors.mjs";
+import { createAuthService } from "./addons/auth/service.mjs";
 
 const maxBodyBytes = Number(process.env.MFTL_ADMIN_MAX_BODY_BYTES || 1_048_576);
 
@@ -29,7 +30,7 @@ function buildCorsChecker(env) {
       "access-control-allow-origin": origin,
       "access-control-allow-credentials": "true",
       "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
-      "access-control-allow-headers": "content-type",
+      "access-control-allow-headers": "content-type, authorization, x-mftl-proxy-token, x-mftl-auth-user, x-mftl-auth-email, x-mftl-auth-groups",
       vary: "Origin",
     };
   };
@@ -79,7 +80,7 @@ function createHandler({ routes, authenticate, corsFor }) {
       if (request.method === "GET" && url.pathname === "/health") {
         return sendJson(response, 200, { status: "ok", service: "mftl-admin-api" }, corsHeaders);
       }
-      if (!url.pathname.startsWith("/api/admin/")) {
+      if (!url.pathname.startsWith("/api/admin/") && !url.pathname.startsWith("/api/auth/")) {
         return sendJson(response, 404, { error: "not_found" }, corsHeaders);
       }
 
@@ -107,18 +108,67 @@ export async function createAdminServer({ env = process.env, orm: providedOrm } 
   const orm = providedOrm ?? (await createOrm({ registry, dbName: env.MFTL_ADMIN_DB_PATH }));
   await orm.migrator.up();
 
-  const authenticate = createSsoAuthenticator(env, {
-    resolveRoles: async (email) => {
-      const em = orm.em.fork();
-      const user = await em.findOne(AdminUser, { email });
-      return user ? [user.role] : [];
-    },
-  });
+  const now = () => new Date();
+  const authService = createAuthService({ orm, now });
 
-  const ctx = { orm, repoRoot, env, authenticate, registry, now: () => new Date() };
+  let ssoAuthenticator = null;
+  if (env.MFTL_SSO_PROXY_TOKEN) {
+    ssoAuthenticator = createSsoAuthenticator(env, {
+      resolveRoles: async (email) => {
+        const em = orm.em.fork();
+        const user = await em.findOne(AdminUser, { email });
+        return user ? [user.role] : [];
+      },
+    });
+  }
+
+  const authenticate = async (request) => {
+    const authHeader = request.headers["authorization"] || request.headers["Authorization"];
+    if (typeof authHeader === "string" && authHeader.toLowerCase().startsWith("bearer ")) {
+      const token = authHeader.slice(7).trim();
+      if (!token) {
+        return { ok: false, status: 401, error: "invalid_bearer_token" };
+      }
+      const sessionUser = await authService.authenticateSession(token);
+      if (!sessionUser) {
+        return { ok: false, status: 401, error: "invalid_or_expired_session" };
+      }
+      return {
+        ok: true,
+        actor: {
+          id: sessionUser.id,
+          subject: sessionUser.subject,
+          email: sessionUser.email,
+          groups: [],
+          roles: sessionUser.roles || [sessionUser.role || "editor"],
+        },
+      };
+    }
+
+    const proxyTokenHeader = (env.MFTL_SSO_PROXY_TOKEN_HEADER || "x-mftl-proxy-token").toLowerCase();
+    if (request.headers[proxyTokenHeader] && ssoAuthenticator) {
+      const res = await ssoAuthenticator(request);
+      if (res.ok && res.actor) {
+        const em = orm.em.fork();
+        const user = await em.findOne(AdminUser, { email: res.actor.email });
+        if (user) {
+          res.actor.id = user.id;
+        }
+      }
+      return res;
+    }
+
+    if (ssoAuthenticator) {
+      return ssoAuthenticator(request);
+    }
+
+    return { ok: false, status: 401, error: "authentication_required" };
+  };
+
+  const ctx = { orm, repoRoot, env, authenticate, authService, registry, now };
   const routes = [...registry.collectRoutes(ctx), ...createModelRoutes(ctx)];
   const server = http.createServer(createHandler({ routes, authenticate, corsFor: buildCorsChecker(env) }));
-  return { server, orm, registry };
+  return { server, orm, registry, authService };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

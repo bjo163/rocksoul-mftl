@@ -20,7 +20,7 @@ import { createAdminServer } from "../src/server.mjs";
 const registry = await loadRegistry();
 assert.deepEqual(
   registry.order,
-  ["base", "admin-user", "corpus-snapshot", "draft-review", "json-export", "settings", "task", "ui-translation"],
+  ["base", "admin-user", "auth", "corpus-snapshot", "draft-review", "json-export", "settings", "task", "ui-translation"],
   "addons load in dependency order"
 );
 
@@ -387,6 +387,127 @@ try {
     assert.equal(response.status, 200, "translation export responds");
     assert.equal(response.body.data.format, "mftl-ui-translations.v1", "export bundle format");
     assert.ok(response.body.data.entries.length >= 1, "export includes entries");
+
+    // Config file endpoints
+    response = await call("/api/admin/settings/config-file");
+    assert.equal(response.status, 200, "get config file responds");
+    assert.equal(response.body.ok, true);
+    assert.equal(response.body.config.schemaVersion, "mftl.config.v1");
+
+    // Editor can view
+    response = await call("/api/admin/settings/config-file", { headers: editorHeaders });
+    assert.equal(response.status, 200, "editor can get config file");
+    assert.equal(response.body.ok, true);
+    const baseConfig = response.body.config;
+
+    // Editor cannot modify
+    response = await call("/api/admin/settings/config-file", { headers: editorHeaders, method: "PUT", body: { config: baseConfig } });
+    assert.equal(response.status, 403, "editor cannot update config file");
+
+    // Admin can modify
+    const updatedCfg = { ...baseConfig, branding: { ...baseConfig.branding, appName: "MFTL Updated" } };
+    response = await call("/api/admin/settings/config-file", { method: "PUT", body: { config: updatedCfg } });
+    assert.equal(response.status, 200, "admin can update config file");
+    assert.equal(response.body.ok, true);
+    assert.equal(response.body.config.branding.appName, "MFTL Updated");
+
+    // Admin can reset
+    response = await call("/api/admin/settings/config-file/reset", { method: "POST" });
+    assert.equal(response.status, 200, "admin can reset config file");
+    assert.equal(response.body.ok, true);
+    assert.equal(response.body.config.branding.appName, "MFTL Admin & Observatory");
+
+    // Editor cannot reset
+    response = await call("/api/admin/settings/config-file/reset", { headers: editorHeaders, method: "POST" });
+    assert.equal(response.status, 403, "editor cannot reset config file");
+
+    // ---- Auth addon HTTP round-trip ----
+    // 1. Register a new local user (since admin@example.com already exists, role should be "editor")
+    response = await call("/api/auth/register", {
+      headers: {},
+      method: "POST",
+      body: { email: "local.user@example.com", password: "Password123!", name: "Local User" },
+    });
+    assert.equal(response.status, 201, "register succeeds");
+    assert.equal(response.body.ok, true);
+    assert.equal(response.body.user.email, "local.user@example.com");
+    assert.equal(response.body.user.subject, "Local User");
+    assert.equal(response.body.user.role, "editor");
+    assert.ok(response.body.token, "register returns session token");
+
+    const bearerHeaders = { authorization: `Bearer ${response.body.token}` };
+
+    // 2. Authenticate admin route with Bearer token
+    response = await call("/api/admin/session", { headers: bearerHeaders });
+    assert.equal(response.status, 200, "Bearer token authenticates /api/admin/session");
+    assert.equal(response.body.data.email, "local.user@example.com");
+
+    // 3. Get and update profile
+    response = await call("/api/auth/profile", { headers: bearerHeaders });
+    assert.equal(response.status, 200, "GET /api/auth/profile responds");
+    assert.equal(response.body.email, "local.user@example.com");
+    assert.equal(response.body.activeSessions, 1);
+
+    response = await call("/api/auth/profile", {
+      headers: bearerHeaders,
+      method: "PUT",
+      body: { name: "Updated Local User" },
+    });
+    assert.equal(response.status, 200, "PUT /api/auth/profile updates name");
+    assert.equal(response.body.subject, "Updated Local User");
+
+    // 4. Change password and login with new password
+    response = await call("/api/auth/change-password", {
+      headers: bearerHeaders,
+      method: "POST",
+      body: { currentPassword: "Password123!", newPassword: "NewPassword456!" },
+    });
+    assert.equal(response.status, 200, "change-password succeeds");
+
+    response = await call("/api/auth/login", {
+      headers: {},
+      method: "POST",
+      body: { email: "local.user@example.com", password: "NewPassword456!" },
+    });
+    assert.equal(response.status, 200, "login with new password succeeds");
+    assert.ok(response.body.token, "login returns token");
+    const loginHeaders = { authorization: `Bearer ${response.body.token}` };
+
+    // 5. Forgot password and reset password (invalidates existing sessions)
+    response = await call("/api/auth/forgot-password", {
+      headers: {},
+      method: "POST",
+      body: { email: "local.user@example.com" },
+    });
+    assert.equal(response.status, 200, "forgot-password returns resetToken");
+    assert.ok(response.body.resetToken);
+
+    response = await call("/api/auth/reset-password", {
+      headers: {},
+      method: "POST",
+      body: { resetToken: response.body.resetToken, newPassword: "ResetPassword789!" },
+    });
+    assert.equal(response.status, 200, "reset-password succeeds");
+    assert.equal(response.body.message, "password_reset_success");
+
+    // Old sessions should be invalidated after password reset
+    response = await call("/api/auth/profile", { headers: loginHeaders });
+    assert.equal(response.status, 401, "old sessions are invalidated after reset-password");
+
+    // Login with reset password and then logout
+    response = await call("/api/auth/login", {
+      headers: {},
+      method: "POST",
+      body: { email: "local.user@example.com", password: "ResetPassword789!" },
+    });
+    assert.equal(response.status, 200, "login with reset password succeeds");
+    const freshHeaders = { authorization: `Bearer ${response.body.token}` };
+
+    response = await call("/api/auth/logout", { headers: freshHeaders, method: "POST", body: {} });
+    assert.equal(response.status, 200, "logout succeeds");
+
+    response = await call("/api/auth/profile", { headers: freshHeaders });
+    assert.equal(response.status, 401, "session is invalidated after logout");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

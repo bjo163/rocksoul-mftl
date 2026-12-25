@@ -17,3 +17,6 @@ export function withRoles(ctx, roles, handler) {
     return handler(actor, frame);
   });
 }
+
+export const requireRole = withRoles;
+
