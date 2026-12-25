@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { AdminServiceError } from "../addons/base/errors.mjs";
 import { audit } from "../addons/base/audit.mjs";
+import { resolveActorUid } from "../addons/base/system-user.mjs";
 import { canAccess } from "./access.mjs";
 import { coerceFieldValue, coerceQueryValue, validateRecord } from "./validate.mjs";
 
@@ -124,7 +125,7 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
     await assertReferences(model, data);
   }
 
-  function applyAutoFields(model, actor, data, { isCreate }) {
+  function applyAutoFields(model, actor, actorUid, data, { isCreate }) {
     const timestamp = now();
     if (isCreate) {
       for (const [key, field] of Object.entries(model.fields)) {
@@ -134,10 +135,14 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
       }
       if (model.fields.createdAt && data.createdAt === undefined) data.createdAt = timestamp;
       if (model.fields.createdBy && data.createdBy === undefined) data.createdBy = actor.email;
+      if (model.fields.createUid && data.createUid === undefined) data.createUid = actorUid;
+      if (model.fields.createDate && data.createDate === undefined) data.createDate = timestamp;
       if (model.fields.id && data.id === undefined) data.id = randomUUID();
     }
     if (model.fields.updatedAt && data.updatedAt === undefined) data.updatedAt = timestamp;
     if (model.fields.updatedBy && data.updatedBy === undefined) data.updatedBy = actor.email;
+    if (model.fields.writeUid) data.writeUid = actorUid;
+    if (model.fields.writeDate) data.writeDate = timestamp;
   }
 
   function listModels(actor) {
@@ -220,19 +225,21 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
   async function create(modelName, actor, input) {
     const model = requireModel(modelName);
     requireBit(model, actor, "create");
+    const em = orm.em.fork();
+    const actorUid = await resolveActorUid(em, actor);
     const data = normalizeFields(model, splitInput(model, { ...(input ?? {}) }));
-    applyAutoFields(model, actor, data, { isCreate: true });
+    applyAutoFields(model, actor, actorUid, data, { isCreate: true });
     await validateIncoming(model, data);
 
-    const em = orm.em.fork();
     const entityData = toEntityData(model, data);
     const record = em.create(model.entity, entityData);
     em.persist(record);
     const plain = serialize(model, record);
     audit(em, actor.email, "model.create", `${model.name}:${plain.id}`, null, {
       model: model.name,
+      createUid: actorUid,
       changes: Object.fromEntries(Object.entries(plain).map(([field, value]) => [field, { from: null, to: value }])),
-    }, now());
+    }, now(), actorUid);
     await em.flush();
     return plain;
   }
@@ -279,11 +286,14 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
     }
 
     const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     if (model.fields.updatedAt) record[propOf(model, "updatedAt")] = timestamp;
     if (model.fields.updatedBy) record[propOf(model, "updatedBy")] = actor.email;
+    if (model.fields.writeUid) record[propOf(model, "writeUid")] = actorUid;
+    if (model.fields.writeDate) record[propOf(model, "writeDate")] = timestamp;
     if (model.optimisticLock) record[propOf(model, "version")] = current.version + 1;
     if (Object.keys(changes).length) {
-      audit(em, actor.email, "model.update", `${model.name}:${id}`, null, { model: model.name, changes }, timestamp);
+      audit(em, actor.email, "model.update", `${model.name}:${id}`, null, { model: model.name, writeUid: actorUid, changes }, timestamp, actorUid);
     }
     await em.flush();
     return serialize(model, record);
@@ -299,8 +309,9 @@ export function createModelCrud({ orm, registry, now = () => new Date() }) {
     if (typeof model.canUnlink === "function" && model.canUnlink(plain, actor) === false) {
       throw new AdminServiceError(403, "unlink_forbidden", `Unlink refused by ${model.label} policy.`);
     }
+    const actorUid = await resolveActorUid(em, actor);
     em.remove(record);
-    audit(em, actor.email, "model.unlink", `${model.name}:${id}`, null, { model: model.name, record: plain }, now());
+    audit(em, actor.email, "model.unlink", `${model.name}:${id}`, null, { model: model.name, writeUid: actorUid, record: plain }, now(), actorUid);
     await em.flush();
     return { id, unlinked: true };
   }

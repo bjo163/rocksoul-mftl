@@ -30,6 +30,9 @@ test("Admin ERP ModelExplorer and bilingual dictionaries cover all model contrac
     assert.ok(explorerSource.includes(fieldType), `ModelExplorer must handle field type ${fieldType}`);
   }
   assert.ok(explorerSource.includes("expectedVersion"), "ModelExplorer must send expectedVersion for optimistic locking");
+  for (const odooMeta of ["create_uid", "create_date", "write_uid", "write_date"]) {
+    assert.ok(explorerSource.includes(odooMeta), `ModelExplorer must render Odoo metadata ${odooMeta}`);
+  }
 
   const i18nSource = fs.readFileSync(adminI18nPath, "utf8");
   for (const key of ["modelsTab", "modelsStat", "modelNewRecord", "modelSave", "modelDelete", "modelExportTranslations", "configTab", "myProfile", "logout"]) {

@@ -5,6 +5,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { CanonicalSnapshot } from "./entities.mjs";
 import { DATASETS } from "./record-schemas.mjs";
+import { SYSTEM_BOT_ID } from "../base/system-user.mjs";
 
 function walkJson(directory) {
   if (!fs.existsSync(directory)) return [];
@@ -93,7 +94,14 @@ export async function importBaseline(orm, scan, { now = new Date() } = {}) {
         unchanged += 1;
         continue;
       }
-      em.persist(em.create(CanonicalSnapshot, { ...item, importedAt: now }));
+      em.persist(em.create(CanonicalSnapshot, {
+        ...item,
+        importedAt: now,
+        createUid: SYSTEM_BOT_ID,
+        createDate: now,
+        writeUid: SYSTEM_BOT_ID,
+        writeDate: now,
+      }));
       inserted += 1;
     }
     await em.flush();

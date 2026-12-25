@@ -54,10 +54,17 @@ try {
   assert.equal(secondImport.inserted, 0);
   assert.equal(secondImport.unchanged, 52);
 
-  // Onboarding: first admin via bootstrap token, then closed.
+  // Onboarding: default MFTL Bot exists, human Superadmin onboarding required, then closed.
+  const botRecord = await orm.em.fork().findOne(AdminUser, { id: "mftl-bot" });
+  assert.ok(botRecord, "default MFTL Bot system user is seeded by migration");
+  assert.equal(botRecord.isBot, true, "MFTL Bot is marked isBot=true");
+  assert.equal(botRecord.role, "bot", "MFTL Bot has bot role");
+
   const bootstrapEnv = { MFTL_BOOTSTRAP_TOKEN: "smoke-bootstrap-token" };
   const onboarding = createOnboardingService({ orm, env: bootstrapEnv });
-  assert.equal((await onboarding.status()).setupRequired, true, "empty database requires setup");
+  const initialStatus = await onboarding.status();
+  assert.equal(initialStatus.setupRequired, true, "database with only bot user still requires superadmin setup");
+  assert.deepEqual(initialStatus.defaultUsers, { bot: true, superadmin: false });
 
   const noTokenService = createOnboardingService({ orm, env: {} });
   await assert.rejects(
@@ -258,7 +265,17 @@ try {
     "read-only models reject writes"
   );
 
-  // Admin identity guards: no self-demotion, no self-unlink.
+  // Admin identity guards: no self-demotion, no self-unlink, no bot mutation.
+  await assert.rejects(
+    () => crud.update("admin_user", adminActor, "mftl-bot", { subject: "Hacked Bot" }),
+    (error) => error instanceof AdminServiceError && error.code === "update_forbidden",
+    "system bot cannot be updated"
+  );
+  await assert.rejects(
+    () => crud.unlink("admin_user", adminActor, "mftl-bot"),
+    (error) => error instanceof AdminServiceError && error.code === "unlink_forbidden",
+    "system bot cannot be unlinked"
+  );
   const adminRow = await orm.em.fork().findOne(AdminUser, { email: firstAdmin.email });
   assert.ok(adminRow, "onboarded admin row exists");
   const onboardedAdminId = adminRow.id;
@@ -284,6 +301,10 @@ try {
   assert.equal(task.status, "open", "task status default applies");
   assert.equal(task.priority, "p1", "task priority default applies");
   assert.equal(task.version, 1, "task starts at version 1");
+  assert.ok(task.createUid, "Odoo createUid metadata is populated");
+  assert.ok(task.createDate, "Odoo createDate metadata is populated");
+  assert.equal(task.writeUid, task.createUid, "Odoo writeUid matches createUid on create");
+  assert.ok(task.writeDate, "Odoo writeDate metadata is populated");
   await assert.rejects(
     () => crud.update("admin_task", editor, task.id, { title: "Renamed" }),
     (error) => error instanceof AdminServiceError && error.code === "expected_version_required",
@@ -294,9 +315,12 @@ try {
     (error) => error instanceof AdminServiceError && error.code === "version_conflict",
     "stale expectedVersion is rejected"
   );
-  const taskUpdated = await crud.update("admin_task", editor, task.id, { expectedVersion: task.version, status: "in_progress" });
+  const taskUpdated = await crud.update("admin_task", adminActor, task.id, { expectedVersion: task.version, status: "in_progress" });
   assert.equal(taskUpdated.version, 2, "version increments on update");
   assert.equal(taskUpdated.status, "in_progress");
+  assert.equal(taskUpdated.createUid, task.createUid, "createUid stays unchanged on update");
+  assert.equal(taskUpdated.writeUid, onboardedAdminId, "writeUid updates to actor uid on update");
+  assert.ok(taskUpdated.writeDate >= task.writeDate, "writeDate advances on update");
   await assert.rejects(
     () => crud.create("admin_task", editor, { title: "Bad link", draftId: "missing-draft" }),
     (error) => error instanceof AdminServiceError && error.code === "m2o_not_found",
@@ -434,6 +458,14 @@ try {
       body: { email: "another-admin@example.com", password: "Password123!", name: "Late Admin" },
     });
     assert.equal(response.status, 409, "setup-admin rejects when admin already exists");
+
+    // 0c. Bot user cannot log in interactively
+    response = await call("/api/auth/login", {
+      headers: {},
+      method: "POST",
+      body: { email: "bot@mftl.local", password: "any-password" },
+    });
+    assert.equal(response.status, 403, "system bot login is forbidden");
 
     // 1. Register a new local user (since admin@example.com already exists, role should be "editor")
     response = await call("/api/auth/register", {

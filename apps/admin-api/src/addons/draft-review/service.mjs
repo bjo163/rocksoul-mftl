@@ -6,6 +6,7 @@ import addFormats from "ajv-formats";
 import { AdminDraft } from "./entities.mjs";
 import { AdminServiceError } from "../base/errors.mjs";
 import { audit } from "../base/audit.mjs";
+import { resolveActorUid } from "../base/system-user.mjs";
 import { DATASETS, DRAFT_OPERATIONS } from "../corpus-snapshot/record-schemas.mjs";
 import { latestSnapshot } from "../corpus-snapshot/queries.mjs";
 
@@ -71,6 +72,7 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     }
 
     const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     const draft = em.create(AdminDraft, {
       id: randomUUID(),
       objectKey,
@@ -87,9 +89,13 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
       reviewNote: null,
       createdAt: timestamp,
       updatedAt: timestamp,
+      createUid: actorUid,
+      createDate: timestamp,
+      writeUid: actorUid,
+      writeDate: timestamp,
     });
     em.persist(draft);
-    audit(em, actor.email, "draft.created", objectKey, draft.id, { operation, baseHash: draft.baseHash }, timestamp);
+    audit(em, actor.email, "draft.created", objectKey, draft.id, { operation, baseHash: draft.baseHash }, timestamp, actorUid);
     await em.flush();
     return hydrate(draft);
   }
@@ -101,14 +107,18 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     if (!["draft", "rejected"].includes(draft.status)) throw new AdminServiceError(409, "draft_locked", `Draft status ${draft.status} cannot be edited.`);
     if (input?.expectedVersion !== draft.version) throw new AdminServiceError(409, "version_conflict", "Draft has changed. Refresh before saving.", { currentVersion: draft.version });
     if (draft.operation !== "archive") validateObject(validators, draft.kind, draft.objectId, input.payload);
+    const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     draft.payloadJson = JSON.stringify(input.payload);
     draft.status = "draft";
     draft.reviewBy = null;
     draft.reviewNote = null;
     draft.version += 1;
     draft.updatedBy = actor.email;
-    draft.updatedAt = now();
-    audit(em, actor.email, "draft.updated", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
+    draft.updatedAt = timestamp;
+    draft.writeUid = actorUid;
+    draft.writeDate = timestamp;
+    audit(em, actor.email, "draft.updated", draft.objectKey, draft.id, { version: draft.version }, timestamp, actorUid);
     await em.flush();
     return hydrate(draft);
   }
@@ -118,11 +128,15 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     const draft = await em.findOne(AdminDraft, { id });
     if (!draft) throw new AdminServiceError(404, "draft_not_found", "Draft not found.");
     if (draft.status !== "draft") throw new AdminServiceError(409, "invalid_transition", "Only a draft can be submitted for review.");
+    const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     draft.status = "in_review";
     draft.version += 1;
     draft.updatedBy = actor.email;
-    draft.updatedAt = now();
-    audit(em, actor.email, "draft.submitted", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
+    draft.updatedAt = timestamp;
+    draft.writeUid = actorUid;
+    draft.writeDate = timestamp;
+    audit(em, actor.email, "draft.submitted", draft.objectKey, draft.id, { version: draft.version }, timestamp, actorUid);
     await em.flush();
     return hydrate(draft);
   }
@@ -138,13 +152,17 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     if (draft.status !== "in_review") throw new AdminServiceError(409, "invalid_transition", "Only a submitted draft can be reviewed.");
     if (draft.operation !== "archive") validateObject(validators, draft.kind, draft.objectId, JSON.parse(draft.payloadJson));
 
+    const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     draft.status = decision;
     draft.reviewBy = actor.email;
     draft.reviewNote = String(note ?? "").trim() || null;
     draft.updatedBy = actor.email;
-    draft.updatedAt = now();
+    draft.updatedAt = timestamp;
+    draft.writeUid = actorUid;
+    draft.writeDate = timestamp;
     draft.version += 1;
-    audit(em, actor.email, `draft.${decision}`, draft.objectKey, draft.id, { note: draft.reviewNote, version: draft.version }, draft.updatedAt);
+    audit(em, actor.email, `draft.${decision}`, draft.objectKey, draft.id, { note: draft.reviewNote, version: draft.version }, timestamp, actorUid);
     await em.flush();
     return hydrate(draft);
   }
@@ -154,11 +172,15 @@ export function createDraftService({ orm, repoRoot, now = () => new Date() }) {
     const draft = await em.findOne(AdminDraft, { id });
     if (!draft) throw new AdminServiceError(404, "draft_not_found", "Draft not found.");
     if (!["draft", "rejected"].includes(draft.status)) throw new AdminServiceError(409, "draft_locked", "Only draft or rejected items can be cancelled.");
+    const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     draft.status = "cancelled";
     draft.version += 1;
     draft.updatedBy = actor.email;
-    draft.updatedAt = now();
-    audit(em, actor.email, "draft.cancelled", draft.objectKey, draft.id, { version: draft.version }, draft.updatedAt);
+    draft.updatedAt = timestamp;
+    draft.writeUid = actorUid;
+    draft.writeDate = timestamp;
+    audit(em, actor.email, "draft.cancelled", draft.objectKey, draft.id, { version: draft.version }, timestamp, actorUid);
     await em.flush();
     return hydrate(draft);
   }

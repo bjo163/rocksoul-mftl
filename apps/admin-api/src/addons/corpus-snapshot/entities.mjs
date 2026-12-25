@@ -15,5 +15,9 @@ export const CanonicalSnapshotSchema = defineEntity({
     sha256: p.string(),
     rawJson: p.text(),
     importedAt: p.datetime(),
+    createUid: p.string().nullable(),
+    createDate: p.datetime().nullable(),
+    writeUid: p.string().nullable(),
+    writeDate: p.datetime().nullable(),
   },
 });

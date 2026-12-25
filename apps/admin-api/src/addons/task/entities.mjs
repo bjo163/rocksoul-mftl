@@ -20,5 +20,9 @@ export const AdminTaskSchema = defineEntity({
     updatedBy: p.string(),
     createdAt: p.datetime(),
     updatedAt: p.datetime(),
+    createUid: p.string().nullable(),
+    createDate: p.datetime().nullable(),
+    writeUid: p.string().nullable(),
+    writeDate: p.datetime().nullable(),
   },
 });

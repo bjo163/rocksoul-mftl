@@ -69,8 +69,18 @@ function localErrors(definition) {
 export function defineModel(definition) {
   const errors = localErrors(definition);
   if (errors.length) throw new Error(`Invalid model "${definition?.name ?? "<unnamed>"}": ${errors.join("; ")}`);
+  const odooMagicFields = {
+    createUid: { prop: "createUid", type: "m2o", ref: "admin_user", required: false, readonly: true, unique: false },
+    createDate: { prop: "createDate", type: "datetime", required: false, readonly: true, unique: false },
+    writeUid: { prop: "writeUid", type: "m2o", ref: "admin_user", required: false, readonly: true, unique: false },
+    writeDate: { prop: "writeDate", type: "datetime", required: false, readonly: true, unique: false },
+  };
+  const mergedFields = { ...definition.fields };
+  for (const [magicKey, magicSpec] of Object.entries(odooMagicFields)) {
+    if (!(magicKey in mergedFields)) mergedFields[magicKey] = magicSpec;
+  }
   const fields = Object.fromEntries(
-    Object.entries(definition.fields).map(([key, field]) => [key, { prop: key, required: false, readonly: false, unique: false, ...field }])
+    Object.entries(mergedFields).map(([key, field]) => [key, { prop: key, required: false, readonly: false, unique: false, ...field }])
   );
   return Object.freeze({
     readOnly: false,

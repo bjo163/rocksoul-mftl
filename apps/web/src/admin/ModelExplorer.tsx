@@ -77,12 +77,15 @@ function pickSummaryColumns(model: AdminModelMeta): string[] {
     "status",
     "priority",
     "role",
+    "isBot",
     "locale",
     "value",
     "action",
     "actor",
     "kind",
     "assignee",
+    "writeUid",
+    "writeDate",
     "updatedAt",
     "occurredAt",
     "createdAt",
@@ -217,7 +220,10 @@ export function ModelExplorer({ session, text, onMutated }: ModelExplorerProps) 
             refName,
             page.data.map((row) => ({
               id: String(row.id ?? ""),
-              label: String(row.title ?? row.objectKey ?? row.email ?? row.key ?? row.id ?? ""),
+              label:
+                refName === "admin_user"
+                  ? `${String(row.subject ?? row.email ?? row.id)} (${String(row.email ?? "")})${row.isBot ? " [BOT]" : ""}`
+                  : String(row.title ?? row.objectKey ?? row.email ?? row.key ?? row.id ?? ""),
             })),
           ] as const;
         } catch {
@@ -558,7 +564,9 @@ export function ModelExplorer({ session, text, onMutated }: ModelExplorerProps) 
                 {activeModel.readOnly ? <p className="admin-message muted">{text.modelReadOnlyNote}</p> : null}
 
                 <div className="erp-fields">
-                  {Object.entries(activeModel.fields).map(([key, field]) => {
+                  {Object.entries(activeModel.fields)
+                    .filter(([key]) => !["createUid", "createDate", "writeUid", "writeDate"].includes(key))
+                    .map(([key, field]) => {
                     const isReadOnlyField = field.readonly || (activeModel.optimisticLock && key === "version") || !isEditable;
                     if (isCreating && (field.readonly || (activeModel.optimisticLock && key === "version"))) {
                       return null;
@@ -638,6 +646,52 @@ export function ModelExplorer({ session, text, onMutated }: ModelExplorerProps) 
                     );
                   })}
                 </div>
+
+                {!isCreating && selectedRecord ? (
+                  <div
+                    className="erp-odoo-metadata"
+                    aria-label="Metadata Audit Odoo"
+                    style={{
+                      marginTop: "14px",
+                      padding: "12px 14px",
+                      borderRadius: "4px",
+                      border: "1px solid #252929",
+                      background: "#0a0c0c",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                      gap: "10px",
+                      fontSize: "11px",
+                      fontFamily: '"IBM Plex Mono", monospace',
+                    }}
+                  >
+                    <div>
+                      <span style={{ display: "block", color: "#808585", fontSize: "10px" }}>create_uid</span>
+                      <strong style={{ color: "#e6e8e8" }}>
+                        {m2oOptions["admin_user"]?.find((u) => u.id === String(selectedRecord.createUid ?? ""))?.label ??
+                          String(selectedRecord.createUid ?? "—")}
+                      </strong>
+                    </div>
+                    <div>
+                      <span style={{ display: "block", color: "#808585", fontSize: "10px" }}>create_date</span>
+                      <strong style={{ color: "#e6e8e8" }}>
+                        {formatCell(selectedRecord.createDate, { type: "datetime", prop: "createDate", required: false, readonly: true, unique: false })}
+                      </strong>
+                    </div>
+                    <div>
+                      <span style={{ display: "block", color: "#808585", fontSize: "10px" }}>write_uid</span>
+                      <strong style={{ color: "#e6e8e8" }}>
+                        {m2oOptions["admin_user"]?.find((u) => u.id === String(selectedRecord.writeUid ?? ""))?.label ??
+                          String(selectedRecord.writeUid ?? "—")}
+                      </strong>
+                    </div>
+                    <div>
+                      <span style={{ display: "block", color: "#808585", fontSize: "10px" }}>write_date</span>
+                      <strong style={{ color: "#e6e8e8" }}>
+                        {formatCell(selectedRecord.writeDate, { type: "datetime", prop: "writeDate", required: false, readonly: true, unique: false })}
+                      </strong>
+                    </div>
+                  </div>
+                ) : null}
 
                 {isEditable ? (
                   <div className="admin-actions">

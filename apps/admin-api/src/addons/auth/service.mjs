@@ -2,6 +2,7 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import { AdminUser } from "../base/entities.mjs";
 import { AdminServiceError } from "../base/errors.mjs";
 import { audit } from "../base/audit.mjs";
+import { SYSTEM_BOT_ID } from "../base/system-user.mjs";
 import { AdminUserCredential, AdminSession } from "./entities.mjs";
 import { hashPassword, verifyPassword, generateToken } from "./crypto.mjs";
 
@@ -52,16 +53,23 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
         throw new AdminServiceError(409, "email_already_exists", "An account with this email already exists.");
       }
 
-      const userCount = await em.count(AdminUser);
-      const role = userCount === 0 ? "admin" : "editor";
+      const humanCount = await em.count(AdminUser, { isBot: false });
+      const role = humanCount === 0 ? "admin" : "editor";
       const subject = typeof name === "string" && name.trim() ? name.trim() : normalizedEmail;
 
+      const userId = randomUUID();
       const user = em.create(AdminUser, {
-        id: randomUUID(),
+        id: userId,
         email: normalizedEmail,
         subject,
         role,
+        isBot: false,
+        active: true,
         createdAt: timestamp,
+        createUid: userId,
+        createDate: timestamp,
+        writeUid: userId,
+        writeDate: timestamp,
       });
       em.persist(user);
 
@@ -76,6 +84,10 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
         lastLoginAt: timestamp,
         createdAt: timestamp,
         updatedAt: timestamp,
+        createUid: user.id,
+        createDate: timestamp,
+        writeUid: user.id,
+        writeDate: timestamp,
       });
       em.persist(credential);
 
@@ -88,10 +100,14 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
         userAgent: null,
         expiresAt,
         createdAt: timestamp,
+        createUid: user.id,
+        createDate: timestamp,
+        writeUid: user.id,
+        writeDate: timestamp,
       });
       em.persist(session);
 
-      audit(em, normalizedEmail, "auth.registered", null, null, { role, subject }, timestamp);
+      audit(em, normalizedEmail, "auth.registered", null, null, { role, subject }, timestamp, user.id);
       await em.flush();
 
       const userObj = {
@@ -122,6 +138,12 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
     if (!user) {
       throw new AdminServiceError(401, "invalid_credentials", "Invalid email or password.");
     }
+    if (user.isBot) {
+      throw new AdminServiceError(403, "bot_login_forbidden", "System bot user cannot sign in interactively.");
+    }
+    if (user.active === false) {
+      throw new AdminServiceError(403, "account_inactive", "This account is deactivated.");
+    }
 
     const credential = await em.findOne(AdminUserCredential, { userId: user.id });
     if (!credential || !verifyPassword(password, credential.salt, credential.passwordHash)) {
@@ -138,13 +160,19 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
       userAgent: typeof userAgent === "string" ? userAgent : null,
       expiresAt,
       createdAt: timestamp,
+      createUid: user.id,
+      createDate: timestamp,
+      writeUid: user.id,
+      writeDate: timestamp,
     });
     em.persist(session);
 
     credential.lastLoginAt = timestamp;
     credential.updatedAt = timestamp;
+    credential.writeUid = user.id;
+    credential.writeDate = timestamp;
 
-    audit(em, user.email, "auth.login", null, null, { userAgent: session.userAgent }, timestamp);
+    audit(em, user.email, "auth.login", null, null, { userAgent: session.userAgent }, timestamp, user.id);
     await em.flush();
 
     const userObj = {
@@ -173,6 +201,9 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
     const user = await em.findOne(AdminUser, { email: normalizedEmail });
     if (!user) {
       throw new AdminServiceError(404, "user_not_found", "No user found with this email address.");
+    }
+    if (user.isBot) {
+      throw new AdminServiceError(403, "bot_forbidden", "System bot password cannot be reset.");
     }
 
     const timestamp = now();
@@ -315,8 +346,11 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
       throw new AdminServiceError(404, "user_not_found", "User not found.");
     }
 
+    const timestamp = now();
     user.subject = name.trim();
-    audit(em, user.email, "auth.profile_updated", null, null, { name: name.trim() }, now());
+    user.writeUid = user.id;
+    user.writeDate = timestamp;
+    audit(em, user.email, "auth.profile_updated", null, null, { name: name.trim() }, timestamp, user.id);
     await em.flush();
 
     const userObj = {
@@ -376,11 +410,16 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
 
   async function setupStatus() {
     const em = orm.em.fork();
-    const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+    const existingAdmin = await em.findOne(AdminUser, { role: "admin", isBot: false });
+    const botUser = await em.findOne(AdminUser, { id: SYSTEM_BOT_ID });
     return {
       ok: true,
       setupRequired: !existingAdmin,
       bootstrapTokenRequired: Boolean(env.MFTL_BOOTSTRAP_TOKEN),
+      defaultUsers: {
+        bot: Boolean(botUser),
+        superadmin: Boolean(existingAdmin),
+      },
     };
   }
 
@@ -397,7 +436,7 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
     const subject = typeof name === "string" && name.trim() ? name.trim() : normalizedEmail;
 
     return orm.em.transactional(async (em) => {
-      const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+      const existingAdmin = await em.findOne(AdminUser, { role: "admin", isBot: false });
       if (existingAdmin) {
         throw new AdminServiceError(409, "setup_already_done", "An admin already exists.");
       }
@@ -408,15 +447,28 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
 
       let user = await em.findOne(AdminUser, { email: normalizedEmail });
       if (user) {
+        if (user.isBot) {
+          throw new AdminServiceError(403, "bot_forbidden", "Cannot replace system bot user during setup.");
+        }
         user.role = "admin";
         user.subject = subject;
+        user.active = true;
+        user.writeUid = user.id;
+        user.writeDate = timestamp;
       } else {
+        const userId = randomUUID();
         user = em.create(AdminUser, {
-          id: randomUUID(),
+          id: userId,
           email: normalizedEmail,
           subject,
           role: "admin",
+          isBot: false,
+          active: true,
           createdAt: timestamp,
+          createUid: userId,
+          createDate: timestamp,
+          writeUid: userId,
+          writeDate: timestamp,
         });
         em.persist(user);
       }
@@ -430,6 +482,8 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
         credential.resetTokenExpiresAt = null;
         credential.lastLoginAt = timestamp;
         credential.updatedAt = timestamp;
+        credential.writeUid = user.id;
+        credential.writeDate = timestamp;
       } else {
         credential = em.create(AdminUserCredential, {
           id: randomUUID(),
@@ -441,6 +495,10 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
           lastLoginAt: timestamp,
           createdAt: timestamp,
           updatedAt: timestamp,
+          createUid: user.id,
+          createDate: timestamp,
+          writeUid: user.id,
+          writeDate: timestamp,
         });
         em.persist(credential);
       }
@@ -454,10 +512,14 @@ export function createAuthService({ orm, env = process.env, now = () => new Date
         userAgent: typeof userAgent === "string" ? userAgent : null,
         expiresAt,
         createdAt: timestamp,
+        createUid: user.id,
+        createDate: timestamp,
+        writeUid: user.id,
+        writeDate: timestamp,
       });
       em.persist(session);
 
-      audit(em, normalizedEmail, "auth.setup_admin", null, null, { role: "admin", subject }, timestamp);
+      audit(em, normalizedEmail, "auth.setup_admin", null, null, { role: "admin", subject }, timestamp, user.id);
       await em.flush();
 
       return {

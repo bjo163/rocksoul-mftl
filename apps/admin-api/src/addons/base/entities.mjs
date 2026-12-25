@@ -12,7 +12,13 @@ export const AdminUserSchema = defineEntity({
     email: p.string({ unique: true }),
     subject: p.string(),
     role: p.string(),
+    isBot: p.boolean().default(false),
+    active: p.boolean().default(true),
     createdAt: p.datetime(),
+    createUid: p.string().nullable(),
+    createDate: p.datetime().nullable(),
+    writeUid: p.string().nullable(),
+    writeDate: p.datetime().nullable(),
   },
 });
 
@@ -28,5 +34,9 @@ export const AdminAuditEventSchema = defineEntity({
     draftId: p.string().nullable(),
     detailJson: p.text(),
     occurredAt: p.datetime(),
+    createUid: p.string().nullable(),
+    createDate: p.datetime().nullable(),
+    writeUid: p.string().nullable(),
+    writeDate: p.datetime().nullable(),
   },
 });

@@ -2,6 +2,7 @@ import { timingSafeEqual, randomUUID } from "node:crypto";
 import { AdminUser } from "./entities.mjs";
 import { AdminServiceError } from "./errors.mjs";
 import { audit } from "./audit.mjs";
+import { SYSTEM_BOT_ID } from "./system-user.mjs";
 
 function safeTokenEqual(actual, expected) {
   if (typeof actual !== "string" || typeof expected !== "string" || !actual || !expected) return false;
@@ -13,8 +14,12 @@ function safeTokenEqual(actual, expected) {
 export function createOnboardingService({ orm, env = process.env, now = () => new Date() }) {
   async function status() {
     const em = orm.em.fork();
-    const existing = await em.findOne(AdminUser, { role: "admin" });
-    return { setupRequired: !existing };
+    const existing = await em.findOne(AdminUser, { role: "admin", isBot: false });
+    const bot = await em.findOne(AdminUser, { id: SYSTEM_BOT_ID });
+    return {
+      setupRequired: !existing,
+      defaultUsers: { bot: Boolean(bot), superadmin: Boolean(existing) },
+    };
   }
 
   async function complete(actor, input) {
@@ -27,28 +32,40 @@ export function createOnboardingService({ orm, env = process.env, now = () => ne
     }
 
     return orm.em.transactional(async (em) => {
-      const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+      const existingAdmin = await em.findOne(AdminUser, { role: "admin", isBot: false });
       if (existingAdmin) throw new AdminServiceError(409, "setup_already_done", "An admin already exists.");
 
       const timestamp = now();
       const normalizedEmail = actor.email.trim().toLowerCase();
-      const existingUser = await em.findOne(AdminUser, { email: normalizedEmail });
-      if (existingUser) {
-        existingUser.role = "admin";
-        existingUser.subject = actor.subject;
+      let user = await em.findOne(AdminUser, { email: normalizedEmail });
+      if (user) {
+        if (user.isBot) throw new AdminServiceError(403, "bot_forbidden", "Cannot onboard over the system bot user.");
+        user.role = "admin";
+        user.subject = actor.subject;
+        user.active = true;
+        user.writeUid = user.id;
+        user.writeDate = timestamp;
       } else {
-        em.persist(em.create(AdminUser, {
-          id: randomUUID(),
+        const userId = randomUUID();
+        user = em.create(AdminUser, {
+          id: userId,
           email: normalizedEmail,
           subject: actor.subject,
           role: "admin",
+          isBot: false,
+          active: true,
           createdAt: timestamp,
-        }));
+          createUid: userId,
+          createDate: timestamp,
+          writeUid: userId,
+          writeDate: timestamp,
+        });
+        em.persist(user);
       }
-      audit(em, normalizedEmail, "onboarding.completed", null, null, { subject: actor.subject }, timestamp);
+      audit(em, normalizedEmail, "onboarding.completed", null, null, { subject: actor.subject }, timestamp, user.id);
       await em.flush();
 
-      return { ...actor, email: normalizedEmail, roles: [...new Set([...actor.roles, "admin"])] };
+      return { ...actor, id: user.id, email: normalizedEmail, roles: [...new Set([...actor.roles, "admin"])] };
     });
   }
 

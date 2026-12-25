@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { AdminAuditEvent } from "./entities.mjs";
+import { SYSTEM_BOT_ID } from "./system-user.mjs";
 
-export function audit(em, actor, action, objectKey, draftId, detail, now) {
+export function audit(em, actor, action, objectKey, draftId, detail, now, actorUid = null) {
+  const uid = actorUid || SYSTEM_BOT_ID;
   em.persist(em.create(AdminAuditEvent, {
     id: randomUUID(),
     actor,
@@ -10,6 +12,10 @@ export function audit(em, actor, action, objectKey, draftId, detail, now) {
     draftId: draftId ?? null,
     detailJson: JSON.stringify(detail ?? {}),
     occurredAt: now,
+    createUid: uid,
+    createDate: now,
+    writeUid: uid,
+    writeDate: now,
   }));
 }
 

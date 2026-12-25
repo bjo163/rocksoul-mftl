@@ -1,6 +1,7 @@
 import { AdminDraft } from "../draft-review/entities.mjs";
 import { AdminServiceError } from "../base/errors.mjs";
 import { audit } from "../base/audit.mjs";
+import { resolveActorUid } from "../base/system-user.mjs";
 import { latestSnapshot } from "../corpus-snapshot/queries.mjs";
 import { relativeFile } from "../corpus-snapshot/record-schemas.mjs";
 
@@ -43,11 +44,14 @@ export function createExportService({ orm, now = () => new Date() }) {
     }
 
     const timestamp = now();
+    const actorUid = await resolveActorUid(em, actor);
     for (const draft of drafts) {
       draft.status = "exported";
       draft.version += 1;
       draft.updatedBy = actor.email;
       draft.updatedAt = timestamp;
+      draft.writeUid = actorUid;
+      draft.writeDate = timestamp;
     }
 
     const output = {
@@ -61,7 +65,7 @@ export function createExportService({ orm, now = () => new Date() }) {
       draftIds: drafts.map((draft) => draft.id),
       fileCount: files.length,
       archiveProposalCount: archiveProposals.length,
-    }, timestamp);
+    }, timestamp, actorUid);
     await em.flush();
     return output;
   }

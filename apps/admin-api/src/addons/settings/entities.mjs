@@ -13,5 +13,9 @@ export const AdminSettingSchema = defineEntity({
     description: p.text().nullable(),
     updatedBy: p.string(),
     updatedAt: p.datetime(),
+    createUid: p.string().nullable(),
+    createDate: p.datetime().nullable(),
+    writeUid: p.string().nullable(),
+    writeDate: p.datetime().nullable(),
   },
 });
