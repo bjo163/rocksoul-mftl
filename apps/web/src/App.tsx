@@ -4,6 +4,7 @@ import { Input } from "@rocksoul/ui/components/ui/input";
 import { Button } from "@rocksoul/ui/components/ui/button";
 import { AdminApp } from "./admin/AdminApp";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { SetupAdminView } from "./auth/SetupAdminView";
 import { LoginView } from "./auth/LoginView";
 import { RegisterView } from "./auth/RegisterView";
 import { ForgotPasswordView } from "./auth/ForgotPasswordView";
@@ -446,13 +447,49 @@ function PublicApp({ navigate }: { navigate: (to: string) => void }) {
 
 function AppRoutes() {
   const { pathname, navigate } = usePathname();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, setupRequired, setupChecking } = useAuth();
+  const [bypassSetup, setBypassSetup] = useState(false);
 
   if (pathname === "/admin") {
     return <AdminApp />;
   }
 
+  if (pathname === "/setup") {
+    if (!setupChecking && !setupRequired) {
+      return (
+        <AuthPageWrapper navigate={navigate}>
+          <LoginView
+            onSuccess={() => navigate("/admin")}
+            onNavigateRegister={() => navigate("/register")}
+            onNavigateForgotPassword={() => navigate("/forgot-password")}
+          />
+        </AuthPageWrapper>
+      );
+    }
+    return (
+      <AuthPageWrapper navigate={navigate}>
+        <SetupAdminView
+          onSuccess={() => navigate("/admin")}
+          onSkipToLogin={() => {
+            setBypassSetup(true);
+            navigate("/login");
+          }}
+        />
+      </AuthPageWrapper>
+    );
+  }
+
   if (pathname === "/login") {
+    if (!setupChecking && setupRequired && !bypassSetup) {
+      return (
+        <AuthPageWrapper navigate={navigate}>
+          <SetupAdminView
+            onSuccess={() => navigate("/admin")}
+            onSkipToLogin={() => setBypassSetup(true)}
+          />
+        </AuthPageWrapper>
+      );
+    }
     return (
       <AuthPageWrapper navigate={navigate}>
         <LoginView
@@ -479,7 +516,6 @@ function AppRoutes() {
     return (
       <AuthPageWrapper navigate={navigate}>
         <ForgotPasswordView
-          onSuccess={() => navigate("/login")}
           onNavigateLogin={() => navigate("/login")}
         />
       </AuthPageWrapper>

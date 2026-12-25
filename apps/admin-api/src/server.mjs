@@ -109,7 +109,7 @@ export async function createAdminServer({ env = process.env, orm: providedOrm } 
   await orm.migrator.up();
 
   const now = () => new Date();
-  const authService = createAuthService({ orm, now });
+  const authService = createAuthService({ orm, env, now });
 
   let ssoAuthenticator = null;
   if (env.MFTL_SSO_PROXY_TOKEN) {

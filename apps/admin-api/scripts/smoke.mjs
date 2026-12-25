@@ -422,6 +422,19 @@ try {
     assert.equal(response.status, 403, "editor cannot reset config file");
 
     // ---- Auth addon HTTP round-trip ----
+    // 0. Public setup-status check (admin already exists)
+    response = await call("/api/auth/setup-status", { headers: {} });
+    assert.equal(response.status, 200, "public setup-status responds");
+    assert.equal(response.body.setupRequired, false, "setupRequired is false once admin exists");
+
+    // 0b. setup-admin rejects when admin already exists
+    response = await call("/api/auth/setup-admin", {
+      headers: {},
+      method: "POST",
+      body: { email: "another-admin@example.com", password: "Password123!", name: "Late Admin" },
+    });
+    assert.equal(response.status, 409, "setup-admin rejects when admin already exists");
+
     // 1. Register a new local user (since admin@example.com already exists, role should be "editor")
     response = await call("/api/auth/register", {
       headers: {},

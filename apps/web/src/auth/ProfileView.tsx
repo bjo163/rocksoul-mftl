@@ -108,6 +108,16 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
     onLogout?.();
   };
 
+  if (isLoading && !user) {
+    return (
+      <div className="mftl-auth-shell">
+        <div className="mftl-auth-card" style={{ textAlign: "center" }} role="status">
+          <p className="mftl-auth-subtitle">Memuat profil pengguna...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="mftl-auth-shell">

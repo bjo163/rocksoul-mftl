@@ -2,9 +2,29 @@ import { identityOnly } from "../base/guards.mjs";
 import { createAuthService } from "./service.mjs";
 
 export function routes(ctx) {
-  const authService = ctx.authService ?? createAuthService({ orm: ctx.orm, now: ctx.now });
+  const authService = ctx.authService ?? createAuthService({ orm: ctx.orm, env: ctx.env, now: ctx.now });
 
   const routeDefinitions = [
+    {
+      method: "GET",
+      path: "/api/auth/setup-status",
+      aliasPath: "/api/admin/auth/setup-status",
+      handler: async (frame) => {
+        const result = await authService.setupStatus();
+        return frame.send(200, result);
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/auth/setup-admin",
+      aliasPath: "/api/admin/auth/setup-admin",
+      handler: async (frame) => {
+        const { email, password, name, bootstrapToken } = frame.body || {};
+        const userAgent = frame.req.headers["user-agent"];
+        const result = await authService.setupAdmin({ email, password, name, bootstrapToken, userAgent });
+        return frame.send(201, result);
+      },
+    },
     {
       method: "POST",
       path: "/api/auth/register",

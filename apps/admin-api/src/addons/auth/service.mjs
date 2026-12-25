@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { AdminUser } from "../base/entities.mjs";
 import { AdminServiceError } from "../base/errors.mjs";
 import { audit } from "../base/audit.mjs";
@@ -6,6 +6,13 @@ import { AdminUserCredential, AdminSession } from "./entities.mjs";
 import { hashPassword, verifyPassword, generateToken } from "./crypto.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function safeTokenEqual(actual, expected) {
+  if (typeof actual !== "string" || typeof expected !== "string" || !actual || !expected) return false;
+  const actualBytes = Buffer.from(actual);
+  const expectedBytes = Buffer.from(expected);
+  return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
 
 function parseDateMs(value) {
   if (!value) return 0;
@@ -16,7 +23,7 @@ function parseDateMs(value) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-export function createAuthService({ orm, now = () => new Date(), sessionTtlHours = 24 } = {}) {
+export function createAuthService({ orm, env = process.env, now = () => new Date(), sessionTtlHours = 24 } = {}) {
   if (!orm) throw new Error("createAuthService requires an ORM instance.");
 
   async function resolveUser(em, identifier) {
@@ -367,7 +374,110 @@ export function createAuthService({ orm, now = () => new Date(), sessionTtlHours
     };
   }
 
+  async function setupStatus() {
+    const em = orm.em.fork();
+    const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+    return {
+      ok: true,
+      setupRequired: !existingAdmin,
+      bootstrapTokenRequired: Boolean(env.MFTL_BOOTSTRAP_TOKEN),
+    };
+  }
+
+  async function setupAdmin({ email, password, name, bootstrapToken, userAgent }) {
+    if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+      throw new AdminServiceError(400, "invalid_email", "A valid email address is required.");
+    }
+    if (typeof password !== "string" || password.length < 8) {
+      throw new AdminServiceError(400, "weak_password", "Password must be at least 8 characters long.");
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const timestamp = now();
+    const subject = typeof name === "string" && name.trim() ? name.trim() : normalizedEmail;
+
+    return orm.em.transactional(async (em) => {
+      const existingAdmin = await em.findOne(AdminUser, { role: "admin" });
+      if (existingAdmin) {
+        throw new AdminServiceError(409, "setup_already_done", "An admin already exists.");
+      }
+
+      if (env.MFTL_BOOTSTRAP_TOKEN && !safeTokenEqual(bootstrapToken, env.MFTL_BOOTSTRAP_TOKEN)) {
+        throw new AdminServiceError(403, "invalid_bootstrap_token", "The bootstrap token is invalid.");
+      }
+
+      let user = await em.findOne(AdminUser, { email: normalizedEmail });
+      if (user) {
+        user.role = "admin";
+        user.subject = subject;
+      } else {
+        user = em.create(AdminUser, {
+          id: randomUUID(),
+          email: normalizedEmail,
+          subject,
+          role: "admin",
+          createdAt: timestamp,
+        });
+        em.persist(user);
+      }
+
+      const { hash, salt } = hashPassword(password);
+      let credential = await em.findOne(AdminUserCredential, { userId: user.id });
+      if (credential) {
+        credential.passwordHash = hash;
+        credential.salt = salt;
+        credential.resetToken = null;
+        credential.resetTokenExpiresAt = null;
+        credential.lastLoginAt = timestamp;
+        credential.updatedAt = timestamp;
+      } else {
+        credential = em.create(AdminUserCredential, {
+          id: randomUUID(),
+          userId: user.id,
+          passwordHash: hash,
+          salt,
+          resetToken: null,
+          resetTokenExpiresAt: null,
+          lastLoginAt: timestamp,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        });
+        em.persist(credential);
+      }
+
+      const token = generateToken(32);
+      const expiresAt = new Date(timestamp.getTime() + sessionTtlHours * 3600 * 1000);
+      const session = em.create(AdminSession, {
+        id: randomUUID(),
+        userId: user.id,
+        token,
+        userAgent: typeof userAgent === "string" ? userAgent : null,
+        expiresAt,
+        createdAt: timestamp,
+      });
+      em.persist(session);
+
+      audit(em, normalizedEmail, "auth.setup_admin", null, null, { role: "admin", subject }, timestamp);
+      await em.flush();
+
+      return {
+        ok: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          subject: user.subject,
+          role: user.role,
+          createdAt: user.createdAt,
+        },
+        token,
+        expiresAt: expiresAt.toISOString(),
+      };
+    });
+  }
+
   return {
+    setupStatus,
+    setupAdmin,
     register,
     login,
     forgotPassword,

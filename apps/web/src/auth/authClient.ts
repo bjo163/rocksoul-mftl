@@ -6,6 +6,8 @@ import type {
   ProfileUpdatePayload,
   RegisterPayload,
   ResetPasswordPayload,
+  SetupAdminPayload,
+  SetupStatusResponse,
 } from "./types";
 
 export const AUTH_TOKEN_KEY = "mftl_auth_token";
@@ -114,6 +116,39 @@ export const authClient = {
   getStoredToken,
   setStoredToken,
   clearStoredToken,
+
+  async setupStatus(): Promise<SetupStatusResponse> {
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/setup-status`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return { ok: false, setupRequired: false, bootstrapTokenRequired: false, error: data.error || data.message };
+      }
+      return {
+        ok: true,
+        setupRequired: Boolean(data.setupRequired),
+        bootstrapTokenRequired: Boolean(data.bootstrapTokenRequired),
+      };
+    } catch {
+      return { ok: false, setupRequired: false, bootstrapTokenRequired: false };
+    }
+  },
+
+  async setupAdmin(payload: SetupAdminPayload): Promise<AuthResponse> {
+    const res = await requestAuth<AuthResponse>("/api/auth/setup-admin", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok && res.token) {
+      setStoredToken(res.token);
+    }
+
+    return res;
+  },
 
   async login(payload: LoginPayload): Promise<AuthResponse> {
     const res = await requestAuth<AuthResponse>("/api/auth/login", {

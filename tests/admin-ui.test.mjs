@@ -43,6 +43,7 @@ test("User Auth UI, SettingsConfigView, and config/mftl.config.json contracts", 
     "apps/web/src/auth/types.ts",
     "apps/web/src/auth/authClient.ts",
     "apps/web/src/auth/AuthContext.tsx",
+    "apps/web/src/auth/SetupAdminView.tsx",
     "apps/web/src/auth/LoginView.tsx",
     "apps/web/src/auth/RegisterView.tsx",
     "apps/web/src/auth/ForgotPasswordView.tsx",
@@ -62,7 +63,7 @@ test("User Auth UI, SettingsConfigView, and config/mftl.config.json contracts", 
   assert.ok(settingsSource.includes("resetConfigFile"), "SettingsConfigView must reset config file");
 
   const appSource = fs.readFileSync(path.join(root, "apps/web/src/App.tsx"), "utf8");
-  for (const route of ["/login", "/register", "/forgot-password", "/profile", "/admin"]) {
+  for (const route of ["/setup", "/login", "/register", "/forgot-password", "/profile", "/admin"]) {
     assert.ok(appSource.includes(route), `App.tsx must handle route ${route}`);
   }
   assert.ok(appSource.includes("AuthProvider"), "App.tsx must wrap routes with AuthProvider");

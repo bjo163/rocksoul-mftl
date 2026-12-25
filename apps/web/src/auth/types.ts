@@ -46,3 +46,18 @@ export interface ChangePasswordPayload {
 export interface ProfileUpdatePayload {
   name: string;
 }
+
+export interface SetupStatusResponse {
+  ok: boolean;
+  setupRequired: boolean;
+  bootstrapTokenRequired: boolean;
+  error?: string;
+}
+
+export interface SetupAdminPayload {
+  name: string;
+  email: string;
+  password: string;
+  bootstrapToken?: string;
+}
+

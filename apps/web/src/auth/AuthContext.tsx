@@ -15,6 +15,7 @@ import type {
   ProfileUpdatePayload,
   RegisterPayload,
   ResetPasswordPayload,
+  SetupAdminPayload,
   User,
 } from "./types";
 
@@ -23,6 +24,11 @@ export interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   error: string | null;
+  setupRequired: boolean;
+  bootstrapTokenRequired: boolean;
+  setupChecking: boolean;
+  refreshSetupStatus: () => Promise<void>;
+  setupAdmin: (payload: SetupAdminPayload) => Promise<boolean>;
   login: (payload: LoginPayload) => Promise<boolean>;
   register: (payload: RegisterPayload) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -46,22 +52,48 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(() => getStoredToken());
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [setupRequired, setSetupRequired] = useState<boolean>(false);
+  const [bootstrapTokenRequired, setBootstrapTokenRequired] = useState<boolean>(false);
+  const [setupChecking, setSetupChecking] = useState<boolean>(true);
 
   const clearError = useCallback(() => {
     setError(null);
   }, []);
 
-  // Restore session from stored token on initial mount
+  const refreshSetupStatus = useCallback(async () => {
+    setSetupChecking(true);
+    try {
+      const status = await authClient.setupStatus();
+      if (status.ok) {
+        setSetupRequired(status.setupRequired);
+        setBootstrapTokenRequired(status.bootstrapTokenRequired);
+      }
+    } finally {
+      setSetupChecking(false);
+    }
+  }, []);
+
+  // Check setup status & restore session on initial mount
   useEffect(() => {
     let mounted = true;
     const initialToken = getStoredToken();
 
-    if (!initialToken) {
-      setIsLoading(false);
-      return;
-    }
+    async function init() {
+      try {
+        const status = await authClient.setupStatus();
+        if (mounted && status.ok) {
+          setSetupRequired(status.setupRequired);
+          setBootstrapTokenRequired(status.bootstrapTokenRequired);
+        }
+      } finally {
+        if (mounted) setSetupChecking(false);
+      }
 
-    async function restoreSession() {
+      if (!initialToken) {
+        if (mounted) setIsLoading(false);
+        return;
+      }
+
       try {
         const response = await authClient.getProfile();
         if (!mounted) return;
@@ -70,7 +102,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(response.user);
           setToken(initialToken);
         } else {
-          // Token is invalid or expired
           authClient.clearStoredToken();
           setUser(null);
           setToken(null);
@@ -88,11 +119,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     }
 
-    void restoreSession();
+    void init();
 
     return () => {
       mounted = false;
     };
+  }, []);
+
+  const setupAdmin = useCallback(async (payload: SetupAdminPayload): Promise<boolean> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await authClient.setupAdmin(payload);
+      if (response.ok && response.user) {
+        setUser(response.user);
+        setToken(response.token ?? getStoredToken());
+        setSetupRequired(false);
+        setIsLoading(false);
+        return true;
+      }
+      setError(response.error || response.message || "Gagal menyiapkan superadmin.");
+      setIsLoading(false);
+      return false;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat penyiapan superadmin.";
+      setError(msg);
+      setIsLoading(false);
+      return false;
+    }
   }, []);
 
   const login = useCallback(async (payload: LoginPayload): Promise<boolean> => {
@@ -125,6 +179,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (response.ok && response.user) {
         setUser(response.user);
         setToken(response.token ?? getStoredToken());
+        if (response.user.role === "admin") {
+          setSetupRequired(false);
+        }
         setIsLoading(false);
         return true;
       }
@@ -254,6 +311,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       token,
       isLoading,
       error,
+      setupRequired,
+      bootstrapTokenRequired,
+      setupChecking,
+      refreshSetupStatus,
+      setupAdmin,
       login,
       register,
       logout,
@@ -268,6 +330,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       token,
       isLoading,
       error,
+      setupRequired,
+      bootstrapTokenRequired,
+      setupChecking,
+      refreshSetupStatus,
+      setupAdmin,
       login,
       register,
       logout,

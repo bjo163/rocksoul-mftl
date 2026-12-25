@@ -56,7 +56,7 @@ function downloadJson(value: unknown, filename: string) {
 
 export function AdminApp() {
   const { locale } = useLocale();
-  const { logout } = useAuth();
+  const { logout, setupRequired: authSetupRequired } = useAuth();
   const text = ADMIN_TRANSLATIONS[locale];
   const [session, setSession] = useState<AdminSession | null>(null);
   const [objects, setObjects] = useState<AdminObject[]>([]);
@@ -428,26 +428,46 @@ export function AdminApp() {
       {!loading && !session ? (
         <section className="admin-access-panel" role="alert">
           <h2>{text.accessDenied}</h2>
-          <p>{error}</p>
+          <p>
+            {authSetupRequired
+              ? (locale === "en"
+                ? "No Superadmin exists yet. Complete first-run Superadmin onboarding to access the workspace."
+                : "Belum ada akun Superadmin. Lakukan penyiapan Superadmin pertama untuk membuka ruang kerja.")
+              : error}
+          </p>
           <div className="admin-actions" style={{ marginTop: "12px" }}>
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              className="admin-button primary"
-              onClick={() => navigateToPath("/login")}
-            >
-              {locale === "en" ? "Sign in" : "Masuk ke Akun"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="admin-button secondary"
-              onClick={() => navigateToPath("/register")}
-            >
-              {locale === "en" ? "Create Account" : "Daftar Akun"}
-            </Button>
+            {authSetupRequired ? (
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                className="admin-button primary"
+                onClick={() => navigateToPath("/setup")}
+              >
+                {locale === "en" ? "Set up first Superadmin" : "Siapkan Superadmin Pertama"}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  className="admin-button primary"
+                  onClick={() => navigateToPath("/login")}
+                >
+                  {locale === "en" ? "Sign in" : "Masuk ke Akun"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="admin-button secondary"
+                  onClick={() => navigateToPath("/register")}
+                >
+                  {locale === "en" ? "Create Account" : "Daftar Akun"}
+                </Button>
+              </>
+            )}
           </div>
         </section>
       ) : null}
