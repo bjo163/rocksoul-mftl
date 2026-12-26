@@ -353,16 +353,15 @@ try {
     assert.ok(modelActions.includes(expected), `audit contains ${expected}`);
   }
 
-  // ---- HTTP round-trip through createAdminServer ----
+  // ---- HTTP round-trip through Fastify createAdminServer ----
   const httpEnv = {
     MFTL_SSO_PROXY_TOKEN: "{{SECRET_c7u8e53e}}",
     MFTL_SSO_ROLE_MAP: JSON.stringify({ "mftl-admins": "admin", "mftl-editors": "editor" }),
     MFTL_BOOTSTRAP_TOKEN: "{{SECRET_p5q6r7s8}}",
     MFTL_ADMIN_CORS_ORIGINS: "http://localhost:5173",
   };
-  const { server } = await createAdminServer({ env: httpEnv, orm });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const { app } = await createAdminServer({ env: httpEnv, orm });
+  const baseUrl = await app.listen({ port: 0, host: "127.0.0.1" });
   const adminHeaders = {
     "x-mftl-proxy-token": "{{SECRET_c7u8e53e}}",
     "x-mftl-auth-user": "admin@example.com",
@@ -554,7 +553,7 @@ try {
     response = await call("/api/auth/profile", { headers: freshHeaders });
     assert.equal(response.status, 401, "session is invalidated after logout");
   } finally {
-    await new Promise((resolve) => server.close(resolve));
+    await app.close();
   }
 
   console.log("ADMIN SMOKE PASS:", JSON.stringify({

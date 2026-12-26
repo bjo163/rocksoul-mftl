@@ -20,6 +20,41 @@ try {
     } finally {
       await orm.close(true);
     }
+  } else if (command === "status") {
+    const registry = await loadRegistry();
+    const orm = await createOrm({ registry });
+    try {
+      await orm.migrator.up();
+      const conn = orm.em.getConnection();
+      const tables = [
+        "admin_user",
+        "admin_audit_event",
+        "admin_canonical_snapshot",
+        "admin_draft",
+        "admin_setting",
+        "admin_task",
+        "ui_translation",
+        "admin_user_credential",
+        "admin_session",
+      ];
+      const report = {};
+      for (const table of tables) {
+        const [{ total }] = await conn.execute(`select count(*) as total from "${table}"`);
+        const [{ missing }] = await conn.execute(
+          `select count(*) as missing from "${table}" where create_uid is null or create_date is null or write_uid is null or write_date is null`
+        );
+        report[table] = { total, missingMetadata: missing ?? 0 };
+      }
+      const users = await conn.execute(
+        `select id, email, subject, role, is_bot, active, create_uid, write_uid from admin_user order by is_bot desc, created_at asc`
+      );
+      const snapshotsByKind = await conn.execute(
+        `select kind, count(*) as count from admin_canonical_snapshot group by kind order by kind`
+      );
+      console.log(JSON.stringify({ status: "ok", report, users, snapshotsByKind }, null, 2));
+    } finally {
+      await orm.close(true);
+    }
   } else if (command === "migrate") {
     const registry = await loadRegistry();
     const orm = await createOrm({ registry });
@@ -32,7 +67,7 @@ try {
       await orm.close(true);
     }
   } else {
-    throw new Error("Usage: node src/cli.mjs migrate | import --dry-run | import --apply");
+    throw new Error("Usage: node src/cli.mjs status | migrate | import --dry-run | import --apply");
   }
 } catch (error) {
   console.error(`Admin CLI failed: ${error instanceof Error ? error.message : String(error)}`);

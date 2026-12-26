@@ -61,13 +61,20 @@ task               depends: [base, draft-review]      admin_task team operations
 ui-translation     depends: [base]                    ui_translation terms and POST /ui-translations/export
 ```
 
-`src/registry.mjs` validates manifests (folder equals `name`, known `depends`, no cycles), sorts addons topologically, and collects their entities, migrations, models, and routes. `src/model/` serves metadata, paginated list/search/sort, validation, ACL checks, optimistic locking, and field-diff audit logging under `/api/admin/models`, while `/admin` includes an **ERP Models** tab (`ModelExplorer`) generated from those definitions. `src/orm.mjs` configures MikroORM from the registry; the original root migration stays in the migrations list for history, and each addon owns its new migrations. To add a capability, create a new addon folder with a manifest, entities, models, and routes, then declare its dependencies.
+`src/registry.mjs` validates manifests (folder equals `name`, known `depends`, no cycles), sorts addons topologically, and collects their entities, migrations, models, and routes. `src/app.mjs` composes the Fastify HTTP runtime (`http/cors.mjs`, `http/error-handler.mjs`, `http/route-adapter.mjs`) and mounts every addon and model endpoint under `/api/admin/*` and `/api/auth/*`. `src/model/` serves metadata, paginated list/search/sort, validation, ACL checks, optimistic locking, and field-diff audit logging under `/api/admin/models`, while `/admin` includes an **ERP Models** tab (`ModelExplorer`) generated from those definitions. `src/orm.mjs` configures MikroORM from the registry; the original root migration stays in the migrations list for history, and each addon owns its new migrations. To add a capability, create a new addon folder with a manifest, entities, models, and routes, then declare its dependencies.
 
 ## Local operation
 
-The root workspace commands are:
+The simplest way to run the full stack (index build + backend admin-api on `8787` with automatic migrations & baseline import + frontend web on `5173`) is a single command:
 
 ```powershell
+npm run dev:all
+```
+
+Individual workspace commands remain available if you want granular control:
+
+```powershell
+npm run admin:status
 npm run admin:db:migrate
 npm run admin:import:dry-run
 npm run admin:import:apply
@@ -76,7 +83,7 @@ npm run admin:smoke
 npm run admin:dev:proxy
 ```
 
-`admin:dev` runs the API on `127.0.0.1:8787`. `admin:dev:proxy` runs a loopback-only development proxy on `127.0.0.1:8788` that injects SSO headers the way the real proxy would; point `VITE_ADMIN_API_BASE=http://127.0.0.1:8788` in `apps/web/.env.development.local` to exercise the full admin UI locally. Never run the development proxy outside a developer machine.
+`admin:dev` runs the API on `127.0.0.1:8787` (automatically running pending migrations and idempotently importing the canonical baseline unless `MFTL_ADMIN_AUTO_IMPORT=false`). `admin:status` prints SQLite row counts, Odoo metadata completeness, and persisted default users. `admin:dev:proxy` is optional and runs a loopback-only SSO header proxy on `127.0.0.1:8788` for testing reverse-proxy SSO setups; never run the development proxy outside a developer machine.
 
 Run `admin:import:apply` only after reviewing the dry-run counts and schema errors. It inserts immutable snapshot rows and does not modify the JSON source files. The default database is `var/admin/mftl-admin.sqlite`, which is ignored by Git. Set `MFTL_ADMIN_DB_PATH` to the mounted persistent volume path on a server.
 
